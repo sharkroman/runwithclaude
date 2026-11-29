@@ -197,6 +197,51 @@ function round1(v) {
 function round5(v) {
   return v == null ? null : Math.round(v * 100000) / 100000;
 }
+// Strava's per-sample grade comes from GPS altitude and is noisy: on flat ground it
+// still shows 20-40% spikes (worst where GPS drops out). The coach sees grade measured
+// over ~100 m of median-filtered altitude instead, with GPS-gap samples left out, plus a
+// whole-run terrain class so a flat run is never described as hilly.
+function terrainProfile(streams = {}) {
+  const { dist = [], alt = [], time = [] } = streams;
+  const n = dist.length;
+  const out = { grade: new Array(n).fill(null), terrain: null };
+  if (!n || alt.length !== n) return out;
+  const bad = new Array(n).fill(false);
+  for (let i = 1; i < n; i++) {
+    const dt = (time[i] || 0) - (time[i - 1] || 0);
+    const dd = (dist[i] || 0) - (dist[i - 1] || 0);
+    if (dd > 30 || (dt > 5 && dd > 15)) for (let k = Math.max(0, i - 8); k <= Math.min(n - 1, i + 3); k++) bad[k] = true;
+  }
+  const smooth = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const w = [];
+    for (let k = Math.max(0, i - 7); k <= Math.min(n - 1, i + 7); k++) if (!bad[k] && typeof alt[k] === "number") w.push(alt[k]);
+    smooth[i] = w.length ? w.sort((a, b) => a - b)[w.length >> 1] : null;
+  }
+  for (let i = 0, lo = 0, hi = 0; i < n; i++) {
+    while (lo < i && dist[i] - dist[lo] > 50) lo++;
+    while (hi < n - 1 && dist[hi + 1] - dist[i] <= 50) hi++;
+    const run = dist[hi] - dist[lo];
+    if (bad[i] || run < 60 || smooth[lo] == null || smooth[hi] == null) continue;
+    out.grade[i] = round1(clamp(((smooth[hi] - smooth[lo]) / run) * 100, -45, 45));
+  }
+  const vals = smooth.filter(v => v != null);
+  let gain = 0, ref = vals[0];
+  for (const v of vals) { if (v > ref + 2) { gain += v - ref; ref = v; } else if (v < ref) ref = v; }
+  const km = (dist[n - 1] || 0) / 1000;
+  const range = vals.length ? Math.max(...vals) - Math.min(...vals) : 0;
+  const perKm = km > 0 ? gain / km : 0;
+  const steady = out.grade.filter(g => g != null);
+  const share = t => steady.length ? Math.round((steady.filter(g => Math.abs(g) >= t).length / steady.length) * 100) : 0;
+  out.terrain = {
+    class: perKm < 10 && range < 30 ? "flat" : perKm < 25 ? "rolling" : "hilly",
+    climb_m_per_km: round1(perKm),
+    altitude_range_m: Math.round(range),
+    pct_of_run_at_5pct_or_steeper: share(5),
+    pct_of_run_at_10pct_or_steeper: share(10)
+  };
+  return out;
+}
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
@@ -253,6 +298,7 @@ function buildLLMRunContext(runData) {
   const { dist = [], alt = [], hr = [], vel = [], grade = [], time = [], location = [] } = runData.streams || {};
   const n = dist.length;
   if (!n) return null;
+  const { grade: tGrade, terrain } = terrainProfile(runData.streams);
   const maxPoints = runData.distance_km <= 8 ? 900 : runData.distance_km <= 20 ? 1200 : 1600;
   const step = Math.max(1, Math.ceil(n / maxPoints));
   const telemetry_points = [];
@@ -265,7 +311,7 @@ function buildLLMRunContext(runData) {
       altitude_m: round1(alt[i] || 0),
       hr: hr[i] > 30 ? Math.round(hr[i]) : null,
       pace: vel[i] > 0.3 ? paceStr(vel[i]) : null,
-      grade_pct: typeof grade[i] === "number" ? round1(grade[i]) : null,
+      grade_pct: tGrade[i],
       lat: round5(gps[0]),
       lng: round5(gps[1])
     });
@@ -279,7 +325,7 @@ function buildLLMRunContext(runData) {
       altitude_m: round1(alt[n - 1] || 0),
       hr: hr[n - 1] > 30 ? Math.round(hr[n - 1]) : null,
       pace: vel[n - 1] > 0.3 ? paceStr(vel[n - 1]) : null,
-      grade_pct: typeof grade[n - 1] === "number" ? round1(grade[n - 1]) : null,
+      grade_pct: tGrade[n - 1],
       lat: round5(gps[0]),
       lng: round5(gps[1])
     });
@@ -291,8 +337,8 @@ function buildLLMRunContext(runData) {
   let maxHrIdx = 0;
   for (let i = 1; i < n; i++) {
     if ((vel[i] || 0) > (vel[fastestIdx] || 0)) fastestIdx = i;
-    if ((grade[i] || 0) > (grade[steepestUpIdx] || 0)) steepestUpIdx = i;
-    if ((grade[i] || 0) < (grade[steepestDownIdx] || 0)) steepestDownIdx = i;
+    if ((tGrade[i] || 0) > (tGrade[steepestUpIdx] || 0)) steepestUpIdx = i;
+    if ((tGrade[i] || 0) < (tGrade[steepestDownIdx] || 0)) steepestDownIdx = i;
     if ((alt[i] || 0) > (alt[highestIdx] || 0)) highestIdx = i;
     if ((hr[i] || 0) > (hr[maxHrIdx] || 0)) maxHrIdx = i;
   }
@@ -309,6 +355,10 @@ function buildLLMRunContext(runData) {
       max_hr: runData.max_hr,
       points: n
     },
+    terrain: {
+      ...terrain,
+      note: "grade_pct is measured over ~100 m of smoothed altitude; null means GPS dropped out there. GPS altitude is noisy, so trust terrain.class over any single grade value."
+    },
     sample_policy: {
       source_points: n,
       sent_points: telemetry_points.length,
@@ -317,8 +367,8 @@ function buildLLMRunContext(runData) {
     telemetry_points,
     notable_extremes: {
       highest_point: { idx: highestIdx, km: round1((dist[highestIdx] || 0) / 1000), altitude_m: round1(alt[highestIdx] || 0) },
-      steepest_uphill: { idx: steepestUpIdx, km: round1((dist[steepestUpIdx] || 0) / 1000), grade_pct: round1(grade[steepestUpIdx] || 0) },
-      steepest_downhill: { idx: steepestDownIdx, km: round1((dist[steepestDownIdx] || 0) / 1000), grade_pct: round1(grade[steepestDownIdx] || 0) },
+      steepest_uphill: { idx: steepestUpIdx, km: round1((dist[steepestUpIdx] || 0) / 1000), grade_pct: tGrade[steepestUpIdx] || 0 },
+      steepest_downhill: { idx: steepestDownIdx, km: round1((dist[steepestDownIdx] || 0) / 1000), grade_pct: tGrade[steepestDownIdx] || 0 },
       fastest_split: { idx: fastestIdx, km: round1((dist[fastestIdx] || 0) / 1000), pace: vel[fastestIdx] > 0.3 ? paceStr(vel[fastestIdx]) : null },
       max_hr_point: hr[maxHrIdx] > 30 ? { idx: maxHrIdx, km: round1((dist[maxHrIdx] || 0) / 1000), hr: Math.round(hr[maxHrIdx]) } : null
     }
@@ -328,7 +378,7 @@ function inferWaypointType(waypoint, runData) {
   const text = `${pickLocalized(waypoint.title, "en")} ${pickLocalized(waypoint.tip, "en")}`.toLowerCase();
   const idx = waypoint.idx || 0;
   const lastIdx = (runData.streams?.dist?.length || 1) - 1;
-  const grade = runData.streams?.grade?.[idx] || 0;
+  const grade = terrainProfile(runData.streams).grade[idx] || 0;
   if (idx === 0 || idx === lastIdx) return "neutral";
   if (text.includes("drop") || text.includes("descent") || grade <= -8) return "critical";
   if (text.includes("summit") || text.includes("push") || text.includes("surge") || text.includes("fast")) return "target";
@@ -397,7 +447,8 @@ function finalizeWaypoints(waypoints, runData) {
   }).sort((a, b) => a.idx - b.idx);
 }
 function emergencyFallbackWaypoints(runData, recentRuns) {
-  const { dist = [], alt = [], hr = [], vel = [], grade = [] } = runData.streams || {};
+  const { dist = [], alt = [], hr = [], vel = [] } = runData.streams || {};
+  const grade = terrainProfile(runData.streams).grade;
   const n = dist.length;
   if (!n) return null;
   const rand = seededRandom(runData.id || n);
@@ -559,6 +610,8 @@ async function generateLLMWaypoints(runData, recentRuns) {
     "Do not force generic categories like start, finish, summit, max HR, fastest split, or steepest grade unless they are truly the most interesting points in this specific run.",
     "Each title should sound bespoke to this run.",
     "Each note should reference what is happening around that point in the telemetry.",
+    "Describe terrain only from current_run.terrain and grade_pct: if terrain.class is flat, call it a flat run and do not write about climbs, ramps, scrambles or descents; a short altitude or grade blip next to a GPS dropout is sensor noise, not a hill.",
+    "Elapsed seconds in telemetry are run time, not clock time; quote durations and km, not timestamps.",
     "Return valid JSON only."
   ].join(" ");
   for (let attempt = 1; attempt <= 2; attempt++) {
