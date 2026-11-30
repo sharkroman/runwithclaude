@@ -9,7 +9,13 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.99,
+      116.29
+    ],
+    "elev_gain_m": 48,
+    "terrain": "flat"
   },
   {
     "id": 21125734784,
@@ -21,7 +27,13 @@
       "zh": "Culver City",
       "country": "us"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      33.99,
+      -118.39
+    ],
+    "elev_gain_m": 68,
+    "terrain": "rolling"
   },
   {
     "id": 21074588168,
@@ -33,7 +45,13 @@
       "zh": "Goleta",
       "country": "us"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      34.43,
+      -119.87
+    ],
+    "elev_gain_m": 71,
+    "terrain": "flat"
   },
   {
     "id": 21053643617,
@@ -45,7 +63,13 @@
       "zh": "Culver City",
       "country": "us"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      33.99,
+      -118.39
+    ],
+    "elev_gain_m": 49,
+    "terrain": "rolling"
   },
   {
     "id": 21038027862,
@@ -57,7 +81,13 @@
       "zh": "West Adams, 洛杉矶",
       "country": "us"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      34.01,
+      -118.37
+    ],
+    "elev_gain_m": 99,
+    "terrain": "hilly"
   },
   {
     "id": 20987659539,
@@ -69,7 +99,13 @@
       "zh": "Pebbly Beach, Avalon",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.34,
+      -118.33
+    ],
+    "elev_gain_m": 213,
+    "terrain": "rolling"
   },
   {
     "id": 20963879089,
@@ -81,7 +117,13 @@
       "zh": "Culver City",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.99,
+      -118.39
+    ],
+    "elev_gain_m": 88,
+    "terrain": "rolling"
   },
   {
     "id": 20890358194,
@@ -93,7 +135,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.11,
+      117.11
+    ],
+    "elev_gain_m": 4,
+    "terrain": "flat"
   },
   {
     "id": 20866218300,
@@ -104,7 +152,13 @@
       "en": "小南河村, Xiqing District",
       "zh": "小南河村, 西青区",
       "country": "cn"
-    }
+    },
+    "start": [
+      39.04,
+      117.12
+    ],
+    "elev_gain_m": 33,
+    "terrain": "flat"
   },
   {
     "id": 20826192693,
@@ -115,7 +169,13 @@
       "en": "小南河村, Xiqing District",
       "zh": "小南河村, 西青区",
       "country": "cn"
-    }
+    },
+    "start": [
+      39.04,
+      117.12
+    ],
+    "elev_gain_m": 17,
+    "terrain": "flat"
   },
   {
     "id": 20802696185,
@@ -127,7 +187,13 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.99,
+      116.31
+    ],
+    "elev_gain_m": 143,
+    "terrain": "rolling"
   },
   {
     "id": 20773755414,
@@ -139,7 +205,13 @@
       "zh": "紫竹院街道, 海淀区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.96,
+      116.31
+    ],
+    "elev_gain_m": 7,
+    "terrain": "flat"
   },
   {
     "id": 20672085933,
@@ -151,7 +223,13 @@
       "zh": "小南河村, 西青区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.03,
+      117.12
+    ],
+    "elev_gain_m": 25,
+    "terrain": "flat"
   },
   {
     "id": 20644115022,
@@ -163,7 +241,13 @@
       "zh": "小南河村, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.04,
+      117.12
+    ],
+    "elev_gain_m": 21,
+    "terrain": "flat"
   },
   {
     "id": 20605706264,
@@ -174,7 +258,13 @@
       "en": "小南河村, Xiqing District",
       "zh": "小南河村, 西青区",
       "country": "cn"
-    }
+    },
+    "start": [
+      39.03,
+      117.12
+    ],
+    "elev_gain_m": 27,
+    "terrain": "flat"
   },
   {
     "id": 20578415917,
@@ -186,7 +276,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.11,
+      117.11
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 20468974137,
@@ -197,7 +293,13 @@
       "en": "China-Singapore Tianjin Eco-city, Binhai New Area",
       "zh": "中新天津生态城, 滨海新区",
       "country": "cn"
-    }
+    },
+    "start": [
+      39.1,
+      117.74
+    ],
+    "elev_gain_m": 24,
+    "terrain": "flat"
   },
   {
     "id": 20415314349,
@@ -209,7 +311,13 @@
       "zh": "Saint Marys Bay, 奥克兰",
       "country": "nz"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      -36.84,
+      174.76
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 20388166214,
@@ -221,7 +329,13 @@
       "zh": "Parkvale, 哈斯丁",
       "country": "nz"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      -39.65,
+      176.86
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 20318858249,
@@ -233,7 +347,13 @@
       "zh": "墨尔文东, 墨爾本",
       "country": "au"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      -37.88,
+      145.07
+    ],
+    "elev_gain_m": 28,
+    "terrain": "flat"
   },
   {
     "id": 20248892917,
@@ -245,7 +365,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 33,
+    "terrain": "flat"
   },
   {
     "id": 20235530046,
@@ -257,7 +383,13 @@
       "zh": "天彭街道, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31,
+      103.93
+    ],
+    "elev_gain_m": 20,
+    "terrain": "flat"
   },
   {
     "id": 20222231390,
@@ -269,7 +401,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 142,
+    "terrain": "hilly"
   },
   {
     "id": 20208680089,
@@ -281,7 +419,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 173,
+    "terrain": "hilly"
   },
   {
     "id": 20194420709,
@@ -292,7 +436,13 @@
       "en": "白水河社区, Chengdu",
       "zh": "白水河社区, 成都市",
       "country": "cn"
-    }
+    },
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 131,
+    "terrain": "hilly"
   },
   {
     "id": 20165582781,
@@ -304,7 +454,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 154,
+    "terrain": "hilly"
   },
   {
     "id": 20154433124,
@@ -316,7 +472,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 96,
+    "terrain": "hilly"
   },
   {
     "id": 20137543175,
@@ -328,7 +490,13 @@
       "zh": "West Adams, 洛杉矶",
       "country": "us"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      34.01,
+      -118.37
+    ],
+    "elev_gain_m": 111,
+    "terrain": "hilly"
   },
   {
     "id": 20076233815,
@@ -340,7 +508,13 @@
       "zh": "Westchester, 洛杉矶",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      33.96,
+      -118.43
+    ],
+    "elev_gain_m": 51,
+    "terrain": "rolling"
   },
   {
     "id": 20028511894,
@@ -351,7 +525,13 @@
       "en": "Marina del Rey, Los Angeles County",
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
-    }
+    },
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 4,
+    "terrain": "flat"
   },
   {
     "id": 19999898340,
@@ -363,7 +543,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 4,
+    "terrain": "flat"
   },
   {
     "id": 19950890289,
@@ -375,7 +561,13 @@
       "zh": "Downtown, 圣塔克鲁兹",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      36.97,
+      -122.02
+    ],
+    "elev_gain_m": 24,
+    "terrain": "flat"
   },
   {
     "id": 19924858535,
@@ -387,7 +579,13 @@
       "zh": "山景城",
       "country": "us"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      37.43,
+      -122.08
+    ],
+    "elev_gain_m": 6,
+    "terrain": "flat"
   },
   {
     "id": 19902435986,
@@ -399,7 +597,13 @@
       "zh": "山景城",
       "country": "us"
     },
-    "photos": 7
+    "photos": 7,
+    "start": [
+      37.43,
+      -122.08
+    ],
+    "elev_gain_m": 11,
+    "terrain": "flat"
   },
   {
     "id": 19858780035,
@@ -411,7 +615,13 @@
       "zh": "凌庄子, 南开区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.07,
+      117.15
+    ],
+    "elev_gain_m": 34,
+    "terrain": "rolling"
   },
   {
     "id": 19832098482,
@@ -423,7 +633,13 @@
       "zh": "南码头路街道, 浦东新区",
       "country": "cn"
     },
-    "photos": 6
+    "photos": 6,
+    "start": [
+      31.2,
+      121.5
+    ],
+    "elev_gain_m": 11,
+    "terrain": "flat"
   },
   {
     "id": 19790408723,
@@ -435,7 +651,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 147,
+    "terrain": "hilly"
   },
   {
     "id": 19746984918,
@@ -447,7 +669,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 145,
+    "terrain": "hilly"
   },
   {
     "id": 19733875198,
@@ -459,7 +687,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 24,
+    "terrain": "flat"
   },
   {
     "id": 19719525153,
@@ -471,7 +705,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 163,
+    "terrain": "hilly"
   },
   {
     "id": 19708057819,
@@ -482,7 +722,13 @@
       "en": "白水河社区, Chengdu",
       "zh": "白水河社区, 成都市",
       "country": "cn"
-    }
+    },
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 143,
+    "terrain": "hilly"
   },
   {
     "id": 19689728367,
@@ -494,7 +740,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 145,
+    "terrain": "hilly"
   },
   {
     "id": 19675985008,
@@ -506,7 +758,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 145,
+    "terrain": "hilly"
   },
   {
     "id": 19609742530,
@@ -518,7 +776,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 88,
+    "terrain": "hilly"
   },
   {
     "id": 19549723128,
@@ -530,7 +794,13 @@
       "zh": "北外滩街道, 虹口区",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      31.25,
+      121.49
+    ],
+    "elev_gain_m": 30,
+    "terrain": "flat"
   },
   {
     "id": 19536597184,
@@ -542,7 +812,13 @@
       "zh": "桂溪街道, 武侯区",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      30.56,
+      104.07
+    ],
+    "elev_gain_m": 18,
+    "terrain": "flat"
   },
   {
     "id": 19512217177,
@@ -554,7 +830,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 84,
+    "terrain": "hilly"
   },
   {
     "id": 19497141167,
@@ -566,7 +848,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 148,
+    "terrain": "hilly"
   },
   {
     "id": 19482014621,
@@ -578,7 +866,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 136,
+    "terrain": "hilly"
   },
   {
     "id": 19429031609,
@@ -590,7 +884,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 33,
+    "terrain": "hilly"
   },
   {
     "id": 19414064627,
@@ -602,7 +902,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 129,
+    "terrain": "hilly"
   },
   {
     "id": 19414065063,
@@ -613,7 +919,13 @@
       "en": "白水河社区, Chengdu",
       "zh": "白水河社区, 成都市",
       "country": "cn"
-    }
+    },
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 129,
+    "terrain": "hilly"
   },
   {
     "id": 19399003575,
@@ -625,7 +937,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      31.23,
+      103.77
+    ],
+    "elev_gain_m": 29,
+    "terrain": "flat"
   },
   {
     "id": 19385146161,
@@ -637,7 +955,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 130,
+    "terrain": "hilly"
   },
   {
     "id": 19374160558,
@@ -649,7 +973,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 134,
+    "terrain": "hilly"
   },
   {
     "id": 19356449619,
@@ -660,7 +990,13 @@
       "en": "白水河社区, Chengdu",
       "zh": "白水河社区, 成都市",
       "country": "cn"
-    }
+    },
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 147,
+    "terrain": "hilly"
   },
   {
     "id": 19277648949,
@@ -672,7 +1008,13 @@
       "zh": "中坝, 成都市",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      31.21,
+      103.74
+    ],
+    "elev_gain_m": 149,
+    "terrain": "hilly"
   },
   {
     "id": 19276061389,
@@ -684,7 +1026,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 154,
+    "terrain": "hilly"
   },
   {
     "id": 19169545515,
@@ -696,7 +1044,13 @@
       "zh": "白水河社区, 成都市",
       "country": "cn"
     },
-    "photos": 10
+    "photos": 10,
+    "start": [
+      31.23,
+      103.78
+    ],
+    "elev_gain_m": 143,
+    "terrain": "hilly"
   },
   {
     "id": 19057099562,
@@ -708,7 +1062,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 6,
+    "terrain": "flat"
   },
   {
     "id": 19012871576,
@@ -720,7 +1080,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 5,
+    "terrain": "flat"
   },
   {
     "id": 19001493838,
@@ -732,7 +1098,13 @@
       "zh": "曼哈顿海滩",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.88,
+      -118.41
+    ],
+    "elev_gain_m": 9,
+    "terrain": "flat"
   },
   {
     "id": 18987623782,
@@ -744,7 +1116,13 @@
       "zh": "West Adams, 洛杉矶",
       "country": "us"
     },
-    "photos": 6
+    "photos": 6,
+    "start": [
+      34.01,
+      -118.37
+    ],
+    "elev_gain_m": 105,
+    "terrain": "rolling"
   },
   {
     "id": 18920076207,
@@ -756,7 +1134,13 @@
       "zh": "斯坦佛, Santa Clara County",
       "country": "us"
     },
-    "photos": 6
+    "photos": 6,
+    "start": [
+      37.43,
+      -122.17
+    ],
+    "elev_gain_m": 14,
+    "terrain": "flat"
   },
   {
     "id": 18909653319,
@@ -768,7 +1152,13 @@
       "zh": "山景城",
       "country": "us"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      37.43,
+      -122.09
+    ],
+    "elev_gain_m": 4,
+    "terrain": "flat"
   },
   {
     "id": 18810562785,
@@ -780,7 +1170,13 @@
       "zh": "Manhattan, 纽约",
       "country": "us"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      40.77,
+      -73.98
+    ],
+    "elev_gain_m": 60,
+    "terrain": "flat"
   },
   {
     "id": 18722337358,
@@ -792,7 +1188,13 @@
       "zh": "桂溪街道, 武侯区",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      30.56,
+      104.07
+    ],
+    "elev_gain_m": 37,
+    "terrain": "flat"
   },
   {
     "id": 18629225326,
@@ -804,7 +1206,13 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      39.99,
+      116.29
+    ],
+    "elev_gain_m": 7,
+    "terrain": "flat"
   },
   {
     "id": 18563062726,
@@ -816,7 +1224,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.11,
+      117.11
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 18523252137,
@@ -828,7 +1242,13 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      39.99,
+      116.29
+    ],
+    "elev_gain_m": 18,
+    "terrain": "flat"
   },
   {
     "id": 18473045506,
@@ -840,7 +1260,13 @@
       "zh": "新江湾城街道, 杨浦区",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      31.32,
+      121.51
+    ],
+    "elev_gain_m": 20,
+    "terrain": "flat"
   },
   {
     "id": 18367533378,
@@ -852,7 +1278,13 @@
       "zh": "东丽湖街道, 东丽区",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      39.18,
+      117.45
+    ],
+    "elev_gain_m": 16,
+    "terrain": "flat"
   },
   {
     "id": 18340811435,
@@ -864,7 +1296,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 6
+    "photos": 6,
+    "start": [
+      39.11,
+      117.11
+    ],
+    "elev_gain_m": 2,
+    "terrain": "flat"
   },
   {
     "id": 18275531017,
@@ -876,7 +1314,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.11,
+      117.12
+    ],
+    "elev_gain_m": 3,
+    "terrain": "flat"
   },
   {
     "id": 18152413480,
@@ -888,7 +1332,13 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      39.99,
+      116.29
+    ],
+    "elev_gain_m": 10,
+    "terrain": "flat"
   },
   {
     "id": 18087109832,
@@ -900,7 +1350,13 @@
       "zh": "凌庄子, 南开区",
       "country": "cn"
     },
-    "photos": 6
+    "photos": 6,
+    "start": [
+      39.07,
+      117.15
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 17982217731,
@@ -912,7 +1368,13 @@
       "zh": "宜城街道, 宜兴市",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      31.37,
+      119.81
+    ],
+    "elev_gain_m": 56,
+    "terrain": "flat"
   },
   {
     "id": 17903299636,
@@ -924,7 +1386,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 6,
+    "terrain": "flat"
   },
   {
     "id": 17853479154,
@@ -936,7 +1404,13 @@
       "zh": "Keystone Islands, North Miami",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      25.9,
+      -80.16
+    ],
+    "elev_gain_m": 0,
+    "terrain": "flat"
   },
   {
     "id": 17807206618,
@@ -948,7 +1422,13 @@
       "zh": "Sharon Heights, Menlo Park",
       "country": "us"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      37.41,
+      -122.19
+    ],
+    "elev_gain_m": 130,
+    "terrain": "rolling"
   },
   {
     "id": 17754746514,
@@ -960,7 +1440,13 @@
       "zh": "奥斯汀",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      30.25,
+      -97.73
+    ],
+    "elev_gain_m": 21,
+    "terrain": "flat"
   },
   {
     "id": 17559746032,
@@ -972,7 +1458,13 @@
       "zh": "港坡, 陵水黎族自治县",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      18.53,
+      110.1
+    ],
+    "elev_gain_m": 38,
+    "terrain": "rolling"
   },
   {
     "id": 17467175570,
@@ -984,7 +1476,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 27,
+    "terrain": "flat"
   },
   {
     "id": 17456632471,
@@ -996,7 +1494,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 24,
+    "terrain": "flat"
   },
   {
     "id": 17369419152,
@@ -1008,7 +1512,13 @@
       "zh": "港坡, 陵水黎族自治县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.12
+    ],
+    "elev_gain_m": 77,
+    "terrain": "rolling"
   },
   {
     "id": 17335179355,
@@ -1020,7 +1530,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 60,
+    "terrain": "rolling"
   },
   {
     "id": 17323439227,
@@ -1032,7 +1548,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 52,
+    "terrain": "rolling"
   },
   {
     "id": 17229638240,
@@ -1044,7 +1566,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 3,
+    "terrain": "flat"
   },
   {
     "id": 17175233440,
@@ -1056,7 +1584,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 9,
+    "terrain": "flat"
   },
   {
     "id": 17164849231,
@@ -1068,7 +1602,13 @@
       "zh": "Marina del Rey, Los Angeles County",
       "country": "us"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      33.98,
+      -118.46
+    ],
+    "elev_gain_m": 4,
+    "terrain": "flat"
   },
   {
     "id": 17153142440,
@@ -1080,7 +1620,13 @@
       "zh": "Culver City",
       "country": "us"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      33.99,
+      -118.39
+    ],
+    "elev_gain_m": 78,
+    "terrain": "hilly"
   },
   {
     "id": 17030954836,
@@ -1091,7 +1637,13 @@
       "en": "Jingwu, Xiqing District",
       "zh": "精武镇, 西青区",
       "country": "cn"
-    }
+    },
+    "start": [
+      39.05,
+      117.09
+    ],
+    "elev_gain_m": 31,
+    "terrain": "flat"
   },
   {
     "id": 16950688462,
@@ -1103,7 +1655,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 52,
+    "terrain": "rolling"
   },
   {
     "id": 16908774980,
@@ -1114,7 +1672,13 @@
       "en": "Lingshui",
       "zh": "陵水县",
       "country": "cn"
-    }
+    },
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 30,
+    "terrain": "rolling"
   },
   {
     "id": 16890145255,
@@ -1126,7 +1690,13 @@
       "zh": "港坡, 陵水黎族自治县",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      18.55,
+      110.12
+    ],
+    "elev_gain_m": 66,
+    "terrain": "rolling"
   },
   {
     "id": 16880080038,
@@ -1138,7 +1708,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 55,
+    "terrain": "rolling"
   },
   {
     "id": 16834103536,
@@ -1150,7 +1726,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 5
+    "photos": 5,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 48,
+    "terrain": "rolling"
   },
   {
     "id": 16826335122,
@@ -1161,7 +1743,13 @@
       "en": "港坡, Lingshui Li Autonomous County",
       "zh": "港坡, 陵水黎族自治县",
       "country": "cn"
-    }
+    },
+    "start": [
+      18.55,
+      110.12
+    ],
+    "elev_gain_m": 67,
+    "terrain": "rolling"
   },
   {
     "id": 16807779874,
@@ -1173,7 +1761,13 @@
       "zh": "港坡, 陵水黎族自治县",
       "country": "cn"
     },
-    "photos": 7
+    "photos": 7,
+    "start": [
+      18.55,
+      110.12
+    ],
+    "elev_gain_m": 96,
+    "terrain": "rolling"
   },
   {
     "id": 16791266024,
@@ -1185,7 +1779,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 53,
+    "terrain": "flat"
   },
   {
     "id": 16782981090,
@@ -1197,7 +1797,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 1
+    "photos": 1,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 26,
+    "terrain": "flat"
   },
   {
     "id": 16776275696,
@@ -1209,7 +1815,13 @@
       "zh": "陵水县",
       "country": "cn"
     },
-    "photos": 7
+    "photos": 7,
+    "start": [
+      18.55,
+      110.13
+    ],
+    "elev_gain_m": 33,
+    "terrain": "rolling"
   },
   {
     "id": 16746303327,
@@ -1221,7 +1833,13 @@
       "zh": "小南河村, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.04,
+      117.12
+    ],
+    "elev_gain_m": 31,
+    "terrain": "flat"
   },
   {
     "id": 16690312993,
@@ -1233,7 +1851,13 @@
       "zh": "精武镇, 西青区",
       "country": "cn"
     },
-    "photos": 4
+    "photos": 4,
+    "start": [
+      39.05,
+      117.09
+    ],
+    "elev_gain_m": 2,
+    "terrain": "flat"
   },
   {
     "id": 16681178669,
@@ -1245,7 +1869,13 @@
       "zh": "中北镇, 西青区",
       "country": "cn"
     },
-    "photos": 2
+    "photos": 2,
+    "start": [
+      39.11,
+      117.11
+    ],
+    "elev_gain_m": 3,
+    "terrain": "flat"
   },
   {
     "id": 16672502541,
@@ -1257,6 +1887,12 @@
       "zh": "燕园街道, 海淀区",
       "country": "cn"
     },
-    "photos": 3
+    "photos": 3,
+    "start": [
+      39.99,
+      116.29
+    ],
+    "elev_gain_m": 13,
+    "terrain": "flat"
   }
 ]

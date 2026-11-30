@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Atlas · Run With Claude</title>
+<link rel="icon" href="../favicon.jpg">
+<style>
+:root{--bg:#F9F8F6;--panel:#FFFFFF;--line:#E5E1D8;--txt:#1A1A1A;--dim:#666666;--faint:#888888;--green:#2E8540;--amber:#D97757;--red:#C23B22;--blue:#3B71CA;
+--sea:#EEF1F0;--land:#E2DED4;--landline:#FFFFFF;--flat:#3B71CA;--rolling:#2E8540;--hilly:#D97757}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;text-decoration:none;letter-spacing:.3px}
+.nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav a,.nav button,.nav select{font:inherit;font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--txt);text-decoration:none;cursor:pointer;min-height:34px}
+.nav a[aria-current]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.lang{display:flex;border:1px solid var(--line);border-radius:4px;padding:2px;gap:2px;background:var(--panel)}
+.lang button{border:0;min-height:30px;padding:4px 8px}
+.lang button[aria-pressed=true]{background:var(--txt);color:var(--bg)}
+h1{font-size:30px;margin:22px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px}
+.stats div{background:var(--panel);padding:10px 12px}
+.stats small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+.stats b{font-size:20px;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.mapbox{position:relative;background:var(--sea);border:1px solid var(--line);overflow:hidden;aspect-ratio:1.9}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.country{fill:#E6E1D6;stroke:var(--landline);stroke-width:.6;vector-effect:non-scaling-stroke}
+.sphere{fill:url(#sea);stroke:#D5DCD9;stroke-width:1;vector-effect:non-scaling-stroke}
+.mapbox{background:var(--bg)!important}
+.journey{fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 5;vector-effect:non-scaling-stroke;opacity:.85;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.race .pulse{fill:none;stroke:var(--amber);stroke-width:2;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{r:8;opacity:.9}to{r:24;opacity:0}}
+.dot{transition:r .25s}
+.eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--amber);font-weight:700;margin-top:22px}
+.stats div:last-child b{color:var(--amber)}
+.graticule{fill:none;stroke:#DDE3E1;stroke-width:.5;vector-effect:non-scaling-stroke}
+.dot{cursor:pointer;stroke:#fff;stroke-width:1.5}
+.dot:hover,.dot:focus{stroke:var(--txt);outline:none}
+.race{cursor:pointer}
+.race circle.ring{fill:#fff;stroke-width:2.5}
+.race text,.clab{font-size:11px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.clab{fill:var(--txt);stroke:none;font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.maptools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.maptools button{width:34px;height:34px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font-size:16px;cursor:pointer}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.9);border:1px solid var(--line);padding:6px 9px;font-size:11px;display:flex;gap:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.legend i.ring{background:#fff;border:2px solid var(--amber)}
+.tip{position:absolute;pointer-events:none;background:var(--txt);color:#fff;font-size:11px;padding:6px 8px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-130%);display:none}
+.panel{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;max-height:calc((1240px - 48px - 334px)/1.9)}
+.panel h2{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.panel h2 button{border:0;background:none;color:var(--dim);cursor:pointer;font:inherit;font-size:11px;letter-spacing:0;text-transform:none}
+.list{overflow:auto;flex:1}
+.item{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);text-decoration:none}
+.item:hover,.item:focus{background:var(--bg);outline:none}
+.item .sw{width:8px;height:8px;border-radius:50%}
+.item b{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--dim);font-size:11px}
+.item .km{font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim);text-align:right}
+.item.future{background:#FDF3EE}
+.timeline{margin-top:14px;background:var(--panel);border:1px solid var(--line);padding:10px 14px 4px}
+.tlhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tlhead h2{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0}
+.ranges{display:flex;gap:4px;flex-wrap:wrap}
+.ranges button{font:inherit;font-size:11px;padding:5px 9px;border:1px solid var(--line);background:var(--panel);border-radius:3px;cursor:pointer}
+.ranges button[aria-pressed=true]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+#tl{width:100%;height:120px;display:block}
+.tick text{font-size:10px;fill:var(--faint)}
+.tick line{stroke:var(--line)}
+.today line{stroke:var(--red);stroke-dasharray:3 3}
+.today text{font-size:10px;fill:var(--red);font-weight:600}
+.selection{fill:var(--txt);fill-opacity:.06;stroke:var(--txt);stroke-opacity:.3}
+.hint{font-size:11px;color:var(--faint);margin:2px 0 6px}
+.back{position:absolute;left:10px;top:10px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font:inherit;font-size:12px;padding:7px 10px;cursor:pointer}
+circle.hl{fill:none;stroke:var(--txt);stroke-width:2;pointer-events:none;animation:hl 1s ease-out infinite}
+@keyframes hl{from{r:6;opacity:1}to{r:20;opacity:0}}
+rect.bar{cursor:pointer}rect.bar.on{opacity:1!important;width:4px}rect.bar.dim{opacity:.18!important}
+.marea{fill:var(--txt);opacity:.05}
+.yr{stroke:var(--line);stroke-width:1}
+.futurezone{fill:var(--amber);opacity:.05}
+.rsum{font-weight:500;letter-spacing:0;text-transform:none;color:var(--amber);font-size:12px;margin-left:8px}
+.brush .handle{fill:var(--txt);rx:2}
+.stats b{letter-spacing:-.3px}
+.panel{box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.item{transition:background .15s}
+@media(max-width:560px){.maptools button{width:30px;height:30px}.legend{font-size:10px;gap:6px;padding:4px 6px}.race text{font-size:10px}.tlhead h2 .rsum{display:block;margin:4px 0 0}.nav select{max-width:130px}}
+.stage>*,.stats>div,.timeline,.tlhead>*{min-width:0}
+body{overflow-x:hidden}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats b{font-size:17px}.ranges button{padding:4px 7px}}
+.foot{font-size:11px;color:var(--faint);margin-top:14px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.panel{max-height:340px}.stats{grid-template-columns:repeat(3,1fr)}.stats div:nth-child(n+4){display:none}.mapbox{aspect-ratio:1.25}}
+@media(max-width:560px){.wrap{padding:0 16px 30px}h1{font-size:24px}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../">Run With Claude</a>
+  <nav class="nav" aria-label="Site navigation">
+    <a href="../" data-t="nav_runs">跑步复盘</a>
+    <select id="rb" aria-label="Roadbooks"></select>
+    <a href="./" aria-current="page" data-t="nav_map">足迹地图</a>
+    <div class="lang"><button id="langZh">中</button><button id="langEn">EN</button></div>
+  </nav>
+</header>
+<div class="eyebrow">RUN ATLAS · 足迹</div><h1 data-t="title" style="margin-top:4px">跑过的地方，要去的地方</h1>
+<p class="sub" data-t="sub">每个点是一次跑步的起点（约 1 km 精度），空心圆是比赛。拖动时间轴筛选，点击查看。</p>
+<div class="stats" id="stats"></div>
+<div class="stage">
+  <div class="mapbox">
+    <svg id="map" role="img" aria-label="World map of runs"><defs><radialGradient id="sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#F3F5F4"/><stop offset="1" stop-color="#E4EAE8"/></radialGradient></defs></svg>
+    <div class="maptools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit all">⤢</button></div><button id="back" class="back" hidden></button>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside class="panel"><h2><span id="ptitle"></span><button id="pclear" hidden></button></h2><div class="list" id="list"></div></aside>
+</div>
+<section class="timeline">
+  <div class="tlhead"><h2><span data-t="tl">时间轴</span> <span id="rsum" class="rsum"></span></h2><div class="ranges" id="ranges"></div></div>
+  <div style="position:relative"><svg id="tl" aria-label="Timeline of runs and races"></svg><div class="tip" id="ttip"></div></div>
+  <p class="hint" data-t="hint">在时间轴上拖出一段区间来筛选地图；点击比赛旗标打开路书。</p>
+</section>
+<p class="foot" data-t="foot">底图：Natural Earth（world-atlas）。坐标取整到约 1 km。</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="../assets/roadbooks.js"></script>
+<script>
+'use strict';
+const I18N={
+ nav_runs:['跑步复盘','Run reviews'],nav_map:['足迹地图','Run atlas'],title:['跑过的地方，要去的地方','Where I have run, and where I am going'],
+ sub:['每个点是一次跑步的起点（约 1 km 精度），空心圆是比赛。拖动时间轴筛选，点击查看。','Each dot is a run start (to ~1 km); rings are races. Drag on the timeline to filter, click to open.'],
+ tl:['时间轴','Timeline'],hint:['在时间轴上拖出一段区间来筛选地图；点击比赛旗标打开路书。','Drag a range on the timeline to filter the map; click a race flag to open its roadbook.'],
+ foot:['底图：Natural Earth（world-atlas）。坐标取整到约 1 km。','Basemap: Natural Earth (world-atlas). Coordinates rounded to ~1 km.'],
+ runs:['跑步','Runs'],km:['公里','Kilometres'],climb:['爬升','Climb'],countries:['国家/地区','Countries'],next:['下一场比赛','Next race'],
+ flat:['平路','Flat'],rolling:['起伏','Rolling'],hilly:['山地','Hilly'],race:['比赛 / 路书','Race / roadbook'],
+ all:['全部','All'],y1:['近 12 个月','Last 12 months'],m3:['近 3 个月','Last 3 months'],future:['未来','Upcoming'],
+ inview:['当前视图','In view'],clear:['清除筛选','Clear filter'],days:['天','days'],today:['今天','Today'],rb:['路书','Roadbooks'],
+ runsN:['次跑步','runs'],world:['回到世界','World view'],noRuns:['这段时间没有跑步','No runs in this range']
+};
+let lang='zh';try{const l=localStorage.getItem('lang');if(l==='en'||l==='zh')lang=l}catch{}
+const L=k=>(I18N[k]||[k,k])[lang==='zh'?0:1];
+const $=id=>document.getElementById(id);
+const TODAY=new Date(new Date().toDateString());
+const parseD=s=>new Date(s.slice(0,10)+'T00:00:00');
+const COLOR={flat:'var(--flat)',rolling:'var(--rolling)',hilly:'var(--hilly)'};
+const HEX={flat:'#3B71CA',rolling:'#2E8540',hilly:'#D97757'};
+
+let RUNS=[],RACES=[],world=null,range=null,zoomK=1,selected=null;
+
+const svg=d3.select('#map'),g=svg.append('g'),gLand=g.append('g'),gMarks=svg.append('g');
+const proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
+let W=0,H=0,transform=d3.zoomIdentity;
+const zoom=d3.zoom().scaleExtent([1,400]).on('zoom',e=>{transform=e.transform;g.attr('transform',transform);drawMarks();$('back').hidden=transform.k<1.6});
+svg.call(zoom).on('dblclick.zoom',null);
+
+function layout(){
+  const box=svg.node().getBoundingClientRect();W=box.width;H=box.height;
+  proj.fitExtent([[8,8],[W-8,H-8]],{type:'Sphere'});
+  gLand.selectAll('path').attr('d',path);
+}
+function xy(ll){const p=proj([ll[1],ll[0]]);return transform.apply(p)}
+
+function visibleRuns(){return RUNS.filter(r=>!range||(r.d>=range[0]&&r.d<=range[1]))}
+function visibleRaces(){return RACES.filter(r=>!range||(r.d>=range[0]&&r.d<=range[1]))}
+
+// Greedy pixel clustering at the current zoom: runs closer than 26 px merge.
+function clusters(runs){
+  const out=[];
+  for(const r of [...runs].sort((a,b)=>b.distance_km-a.distance_km)){
+    const p=xy(r.start);let c=out.find(c=>Math.hypot(c.x-p[0],c.y-p[1])<26);
+    if(c){c.runs.push(r);c.km+=r.distance_km}else out.push({x:p[0],y:p[1],runs:[r],km:r.distance_km});
+  }
+  for(const c of out){const t=d3.rollup(c.runs,v=>v.length,r=>r.terrain);c.mix=['flat','rolling','hilly'].map(k=>[k,t.get(k)||0]);c.terrain=[...t].sort((a,b)=>b[1]-a[1])[0][0]}
+  return out;
+}
+const rScale=c=>c.runs.length>1?Math.min(22,9+Math.sqrt(c.runs.length)*2.6):Math.max(4.5,Math.min(10,3+Math.sqrt(c.runs[0].distance_km)*1.6));
+
+function drawMarks(){
+  const cs=clusters(visibleRuns());
+  const sel=gMarks.selectAll('g.c').data(cs,c=>c.runs.map(r=>r.id).sort().join(','));
+  sel.exit().remove();
+  const en=sel.enter().append('g').attr('class','c');
+  en.append('circle').attr('class','dot').attr('tabindex',0);
+  en.append('g').attr('class','pie');
+  en.append('text').attr('class','clab');
+  const all=en.merge(sel).attr('transform',c=>`translate(${c.x},${c.y})`);
+  all.each(function(c){const r=rScale(c),multi=c.runs.length>1;
+    d3.select(this).select('g.pie').selectAll('path').data(multi?d3.pie().sort(null).value(d=>d[1])(c.mix).filter(a=>a.data[1]):[]).join('path')
+      .attr('d',d3.arc().innerRadius(r*.62).outerRadius(r).padAngle(.04)).attr('fill',a=>HEX[a.data[0]]).attr('pointer-events','none')});
+  all.select('circle').attr('r',rScale).attr('fill',c=>c.runs.length>1?'#fff':HEX[c.terrain]).attr('fill-opacity',c=>c.runs.length>1?.96:.9)
+    .attr('aria-label',c=>c.runs.length>1?`${c.runs.length} ${L('runsN')}`:c.runs[0].name)
+    .on('mouseenter',(e,c)=>tip(e,c.runs.length>1?`${c.runs.length} ${L('runsN')} · ${c.km.toFixed(0)} km · ${place(c.runs[0])}`:`${c.runs[0].date.slice(0,10)} · ${c.runs[0].name} · ${c.runs[0].distance_km.toFixed(1)} km`))
+    .on('mouseleave',()=>tip())
+    .on('click',(e,c)=>pickCluster(c))
+    .on('keydown',(e,c)=>{if(e.key==='Enter')pickCluster(c)});
+  all.select('text').text(c=>c.runs.length>1?c.runs.length:'');
+  // races on top
+  const rs=gMarks.selectAll('g.race').data(visibleRaces(),r=>r.slug);
+  rs.exit().remove();
+  const re=rs.enter().append('g').attr('class','race').attr('tabindex',0);
+  re.append('circle').attr('class','pulse').attr('r',8);
+  re.append('circle').attr('class','ring').attr('r',8);
+  re.append('circle').attr('class','core').attr('r',2.5);
+  re.append('text').attr('x',12).attr('y',4);
+  const ra=re.merge(rs).attr('transform',r=>{const p=xy(r.ll);return`translate(${p[0]},${p[1]})`});
+  ra.select('.ring').attr('stroke',r=>r.future?'var(--amber)':'var(--txt)');
+  ra.select('.pulse').style('display',r=>r.future?null:'none');
+  // dashed great-circle arc: latest run -> next race
+  const next=RACES.filter(r=>r.future).sort((a,b)=>a.d-b.d)[0],last=RUNS[0];
+  g.selectAll('path.journey').data(next&&last&&!range?[1]:[]).join('path').attr('class','journey')
+    .attr('d',()=>path({type:'LineString',coordinates:[[last.start[1],last.start[0]],[next.ll[1],next.ll[0]]]}));
+  ra.select('.core').attr('fill',r=>r.future?'var(--amber)':'var(--txt)');
+  ra.select('text').text(r=>r.name[lang]+(r.future?` · ${r.days} ${L('days')}`:'')).style('display',r=>r.future||transform.k>=8?null:'none');
+  ra.on('click',(e,r)=>location.href=`../races/${r.slug}/`).on('keydown',(e,r)=>{if(e.key==='Enter')location.href=`../races/${r.slug}/`})
+    .on('mouseenter',(e,r)=>tip(e,`${r.date} · ${r.name[lang]}`)).on('mouseleave',()=>tip());
+  gMarks.selectAll('g.race').raise();
+}
+function ttip(e,text){const t=$('ttip');if(!e){t.style.display='none';return}const b=tl.node().getBoundingClientRect();t.textContent=text;t.style.left=(e.clientX-b.left)+'px';t.style.top=(e.clientY-b.top)+'px';t.style.display='block'}
+function tip(e,text){const t=$('tip');if(!e){t.style.display='none';return}const b=svg.node().getBoundingClientRect();t.textContent=text;t.style.left=(e.clientX-b.left)+'px';t.style.top=(e.clientY-b.top)+'px';t.style.display='block'}
+const place=r=>r.place?(lang==='zh'?r.place.zh:r.place.en).split(',').slice(-1)[0].trim():'';
+
+function zoomTo(lls,maxK=60){
+  const pts=lls.map(ll=>proj([ll[1],ll[0]]));
+  const [x0,x1]=d3.extent(pts,p=>p[0]),[y0,y1]=d3.extent(pts,p=>p[1]);
+  const k=Math.min(maxK,0.8/Math.max((x1-x0)/W,(y1-y0)/H,1/maxK));
+  svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2));
+}
+function pickCluster(c){
+  selected=c.runs;
+  const spread=d3.max(c.runs,r=>d3.max(c.runs,q=>Math.hypot(r.start[0]-q.start[0],r.start[1]-q.start[1])));
+  if(c.runs.length>1&&spread>0.05)zoomTo(c.runs.map(r=>r.start),300);
+  renderList();
+}
+
+function renderList(){
+  const runs=(selected||visibleRuns()).slice().sort((a,b)=>b.d-a.d);
+  const races=selected?[]:visibleRaces().slice().sort((a,b)=>b.d-a.d);
+  $('ptitle').textContent=selected?`${runs.length} ${L('runsN')} · ${place(runs[0])}`:`${L('inview')} · ${runs.length} ${L('runsN')}`;
+  $('pclear').hidden=!selected&&!range;$('back').textContent='← '+L('world');$('pclear').textContent=L('clear');
+  const rows=races.map(r=>`<a class="item${r.future?' future':''}" href="../races/${r.slug}/"><span class="sw" style="border:2px solid ${r.future?'var(--amber)':'var(--txt)'};background:#fff"></span><span><b>${r.name[lang]}</b><small>${r.date}${r.future?` · ${r.days} ${L('days')}`:''} · ${L('rb')}</small></span><span class="km">${r.km} km</span></a>`)
+   .concat(runs.slice(0,200).map(r=>`<a class="item" data-id="${r.id}" href="../?id=${r.id}"><span class="sw" style="background:${HEX[r.terrain]}"></span><span><b>${esc(r.name)}</b><small>${r.date.slice(0,10)} · ${esc(r.place?(lang==='zh'?r.place.zh:r.place.en):'')}</small></span><span class="km">${r.distance_km.toFixed(1)} km<br><small>↑${r.elev_gain_m} m</small></span></a>`));
+  $('list').innerHTML=rows.join('')||`<p style="padding:14px;color:var(--dim);font-size:12px">${L('noRuns')}</p>`;wireList();
+}
+function wireList(){$('list').querySelectorAll('.item[data-id]').forEach(a=>{a.onmouseenter=a.onfocus=()=>hl(+a.dataset.id);a.onmouseleave=a.onblur=()=>hl(null)})}
+// Highlight one run everywhere: a ring on the map, its bar on the timeline.
+function hl(id){
+  gMarks.selectAll('circle.hl').remove();tl.selectAll('rect.bar').classed('on',r=>r.id===id).classed('dim',r=>id!=null&&r.id!==id);
+  if(id==null)return;const r=RUNS.find(x=>x.id===id);if(!r)return;const p=xy(r.start);
+  gMarks.append('circle').attr('class','hl').attr('cx',p[0]).attr('cy',p[1]).attr('r',14);
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderRangeSum(){const runs=visibleRuns(),f=d3.timeFormat('%Y-%m-%d');
+  $('rsum').textContent=range?`${f(range[0])} → ${f(range[1])} · ${runs.length} ${L('runsN')} · ${Math.round(d3.sum(runs,r=>r.distance_km))} km`:''}
+function renderStats(){
+  const runs=visibleRuns();const next=RACES.filter(r=>r.future).sort((a,b)=>a.d-b.d)[0];
+  const cs=new Set(runs.map(r=>r.place?.country).filter(Boolean));
+  const cells=[[L('runs'),runs.length],[L('km'),Math.round(d3.sum(runs,r=>r.distance_km)).toLocaleString()],[L('climb'),Math.round(d3.sum(runs,r=>r.elev_gain_m)).toLocaleString()+' m'],[L('countries'),cs.size],[L('next'),next?`${next.days} ${L('days')}`:'—']];
+  $('stats').innerHTML=cells.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+}
+
+// ---- timeline ----
+const tl=d3.select('#tl');let tx,brush;
+function drawTimeline(){
+  tl.selectAll('*').remove();
+  const w=tl.node().getBoundingClientRect().width,h=120,m={l:6,r:6,t:14,b:22};
+  const end=d3.max([...RACES.map(r=>r.d),TODAY]);const start=d3.min(RUNS,r=>r.d);
+  tx=d3.scaleTime().domain([d3.timeMonth.offset(start,-1),d3.timeMonth.offset(end,1)]).range([m.l,w-m.r]);
+  const y=d3.scaleSqrt().domain([0,d3.max(RUNS,r=>r.distance_km)]).range([0,h-m.t-m.b-14]);
+  const ax=tl.append('g').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(tx).ticks(Math.max(3,Math.floor(w/90))).tickSize(4).tickFormat(d=>d.getMonth()===0?d3.timeFormat('%Y')(d):d3.timeFormat(lang==='zh'?'%-m月':'%b')(d)));
+  ax.selectAll('.tick').attr('class','tick');ax.select('.domain').attr('stroke','var(--line)');
+  // monthly km as a soft area behind the bars, and year separators
+  const months=d3.rollups(RUNS,v=>d3.sum(v,r=>r.distance_km),r=>+d3.timeMonth.floor(r.d)).map(([m,k])=>[new Date(m),k]).sort((a,b)=>a[0]-b[0]);
+  const ym=d3.scaleLinear().domain([0,d3.max(months,m=>m[1])||1]).range([h-m.b,m.t+6]);
+  const filled=d3.timeMonths(d3.timeMonth.floor(start),d3.timeMonth.floor(TODAY)).map(d=>[d,(months.find(x=>+x[0]===+d)||[0,0])[1]]);
+  tl.append('path').datum(filled).attr('class','marea').attr('d',d3.area().curve(d3.curveMonotoneX).x(d=>tx(d3.timeDay.offset(d[0],15))).y0(h-m.b).y1(d=>ym(d[1])));
+  tl.append('g').selectAll('line').data(d3.timeYears(tx.domain()[0],tx.domain()[1])).join('line').attr('class','yr').attr('x1',tx).attr('x2',tx).attr('y1',m.t-4).attr('y2',h-m.b);
+  tl.append('rect').attr('class','futurezone').attr('x',tx(TODAY)).attr('y',m.t-4).attr('width',Math.max(0,w-m.r-tx(TODAY))).attr('height',h-m.b-m.t+4);
+  const bg=tl.append('g').attr('class','brush');
+  tl.append('g').selectAll('rect').data(RUNS).join('rect').attr('class','bar').attr('x',r=>tx(r.d)-1).attr('width',2.2).attr('y',r=>h-m.b-y(r.distance_km)).attr('height',r=>y(r.distance_km)).attr('fill',r=>HEX[r.terrain]).attr('opacity',r=>!range||(r.d>=range[0]&&r.d<=range[1])?.9:.25)
+    .on('mouseenter',(e,r)=>{hl(r.id);ttip(e,`${r.date.slice(0,10)} · ${r.name} · ${r.distance_km.toFixed(1)} km`)}).on('mouseleave',()=>{hl(null);ttip()}).on('click',(e,r)=>location.href=`../?id=${r.id}`);
+  const td=tl.append('g').attr('class','today').attr('transform',`translate(${tx(TODAY)},0)`);
+  td.append('line').attr('y1',m.t-4).attr('y2',h-m.b);td.append('text').attr('y',m.t-6).attr('x',3).text(L('today'));
+  brush=d3.brushX().extent([[m.l,m.t],[w-m.r,h-m.b]]).on('end',e=>{
+    if(!e.sourceEvent)return;
+    range=e.selection?e.selection.map(tx.invert):null;setRangeButtons(null);update();
+  });
+  bg.call(brush);
+  if(range)bg.call(brush.move,[tx(range[0]),tx(range[1])]);
+  const fl=tl.append('g').selectAll('g').data(RACES).join('g').attr('transform',r=>`translate(${tx(r.d)},${m.t})`).style('cursor','pointer').on('click',(e,r)=>location.href=`../races/${r.slug}/`);
+  fl.append('line').attr('y2',h-m.b-m.t).attr('stroke',r=>r.future?'var(--amber)':'var(--txt)').attr('stroke-width',1.5);
+  fl.append('path').attr('d','M0,0h12l-3,4l3,4h-12z').attr('fill',r=>r.future?'var(--amber)':'var(--txt)');
+  fl.append('title').text(r=>`${r.date} · ${r.name[lang]}`);
+}
+const RANGES=[['all',null],['y1',()=>[d3.timeMonth.offset(TODAY,-12),TODAY]],['m3',()=>[d3.timeMonth.offset(TODAY,-3),TODAY]],['future',()=>[TODAY,d3.timeMonth.offset(d3.max(RACES,r=>r.d),1)]]];
+let rangeKey='all';
+function setRangeButtons(k){rangeKey=k;$('ranges').innerHTML=RANGES.map(([k2])=>`<button data-k="${k2}" aria-pressed="${k2===rangeKey}">${L(k2)}</button>`).join('');
+  $('ranges').querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=RANGES.find(x=>x[0]===b.dataset.k)[1];range=f?f():null;setRangeButtons(b.dataset.k);update(true)})}
+
+function update(fit){
+  selected=null;drawMarks();renderList();renderStats();drawTimeline();renderRangeSum();
+  if(fit){const pts=[...visibleRuns().map(r=>r.start),...visibleRaces().map(r=>r.ll)];if(pts.length)zoomTo(pts,40);else svg.transition().call(zoom.transform,d3.zoomIdentity)}
+}
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=L(n.dataset.t));
+  $('langZh').setAttribute('aria-pressed',lang==='zh');$('langEn').setAttribute('aria-pressed',lang==='en');
+  $('legend').innerHTML=['flat','rolling','hilly'].map(k=>`<span><i style="background:${HEX[k]}"></i>${L(k)}</span>`).join('')+`<span><i class="ring"></i>${L('race')}</span>`;
+  $('rb').innerHTML=`<option value="">${L('rb')} (${RACES.length})</option>`+[...RACES].sort((a,b)=>b.d-a.d).map(r=>`<option value="${r.slug}">${r.date} · ${r.name[lang]}</option>`).join('');
+  setRangeButtons(rangeKey);
+}
+$('rb').onchange=e=>{if(e.target.value)location.href=`../races/${e.target.value}/`};
+for(const [id,l] of [['langZh','zh'],['langEn','en']])$(id).onclick=()=>{lang=l;try{localStorage.setItem('lang',l)}catch{};applyLang();update()};
+$('zin').onclick=()=>svg.transition().call(zoom.scaleBy,2);$('zout').onclick=()=>svg.transition().call(zoom.scaleBy,.5);
+$('zfit').onclick=()=>{range=null;setRangeButtons('all');update(true)};
+$('back').onclick=()=>{selected=null;renderList();svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity)};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click()});
+$('pclear').onclick=()=>{range=null;setRangeButtons('all');update()};
+
+Promise.all([fetch('../runs/index.json').then(r=>r.json()),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r=>r.json())]).then(([idx,topo])=>{
+  RUNS=idx.filter(r=>r.start).map(r=>({...r,d:parseD(r.date)}));
+  RACES=(window.RWC_ROADBOOKS||[]).filter(r=>r.ll).map(r=>{const d=parseD(r.date);return{...r,d,future:d>=TODAY,days:Math.round((d-TODAY)/864e5)}});
+  world=topojson.feature(topo,topo.objects.countries);
+  gLand.append('path').datum({type:'Sphere'}).attr('class','sphere');
+  gLand.append('path').datum(d3.geoGraticule10()).attr('class','graticule');
+  gLand.selectAll('path.country').data(world.features).join('path').attr('class','country');
+  layout();applyLang();update(true);
+});
+addEventListener('resize',()=>{layout();drawMarks();drawTimeline()});
+</script>
+</body>
+</html>

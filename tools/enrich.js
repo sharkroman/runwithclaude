@@ -72,12 +72,29 @@ async function geocode(lat, lng, lang) {
   return { label: placeLabel(j.address), country: j.address?.country_code || "" };
 }
 
+// index.json also feeds the world map (map/): start rounded to 2 decimals (~1 km, so home
+// addresses are not exact), climb and a flat/rolling/hilly class from metres climbed per km.
+function writeIndex(runs) {
+  const index = runs.map(({ r }) => {
+    const s = r.streams?.location?.find(p => p && p.length === 2);
+    const perKm = r.distance_km > 0 ? (r.elev_gain_m || 0) / r.distance_km : 0;
+    return {
+      id: r.id, name: r.name, date: r.date, distance_km: r.distance_km,
+      ...(r.place ? { place: r.place } : {}), ...(r.photos?.length ? { photos: r.photos.length } : {}),
+      ...(s ? { start: [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100] } : {}),
+      elev_gain_m: r.elev_gain_m || 0, terrain: perKm < 10 ? "flat" : perKm < 25 ? "rolling" : "hilly"
+    };
+  });
+  fs.writeFileSync(path.join(DIR, "index.json"), JSON.stringify(index, null, 2));
+}
+
 async function main() {
   loadEnv();
   const allPhotos = process.argv[2] === "photos";
   const files = fs.readdirSync(DIR).filter(f => /^\d+\.json$/.test(f));
   const runs = files.map(f => ({ f, r: JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")) }))
     .sort((a, b) => String(b.r.date).localeCompare(String(a.r.date)));
+  if (process.argv[2] === "index") { writeIndex(runs); console.log(`enrich: index rebuilt (${runs.length} runs)`); return; }
   const now = Date.now();
   let token, stravaCalls = 0, geocodes = 0, changed = 0;
 
@@ -115,11 +132,7 @@ async function main() {
     if (dirty) { fs.writeFileSync(path.join(DIR, item.f), JSON.stringify(r)); changed++; }
   }
 
-  const index = runs.map(({ r }) => ({
-    id: r.id, name: r.name, date: r.date, distance_km: r.distance_km,
-    ...(r.place ? { place: r.place } : {}), ...(r.photos?.length ? { photos: r.photos.length } : {})
-  }));
-  fs.writeFileSync(path.join(DIR, "index.json"), JSON.stringify(index, null, 2));
+  writeIndex(runs);
   const pending = runs.filter(({ r }) => !r.photos_checked).length;
   console.log(`enrich: ${changed} runs updated, ${geocodes} geocoded, ${stravaCalls} photo checks, ${pending} runs still unchecked`);
 }

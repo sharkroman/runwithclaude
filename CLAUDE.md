@@ -14,6 +14,10 @@ GitHub Actions and committed to `runs/`.
   Catalina is an archived MapMyRun route, not the confirmed course: keep that disclaimer.
   `tools/roadbook_data.py <gpx> <out.json> --name ...` builds the routeData JSON (route/profile/DEM splits, Terrarium
   hillshade + contours) for a new roadbook; `goleta-courtyard-8k/` is a training-route roadbook built that way.
+- `map/index.html`: "Run atlas" world map + timeline (d3 7.9 + topojson-client from CDN, world-atlas 50m basemap).
+  Reads `runs/index.json` (`start`, `terrain`, `elev_gain_m`) and `RWC_ROADBOOKS` (`ll`, `km`); pixel-clusters runs
+  as terrain donuts, rings for races, dashed arc to the next race; timeline brush filters map/list/stats.
+  Linked from the dashboard nav ("Run atlas").
 - `tools/backfill.js`: fetches Strava activities and streams, builds run JSON, and generates
   waypoints through the first configured provider: Amazon Bedrock (`BEDROCK_API_KEY`, Anthropic Messages format), the Anthropic API (`ANTHROPIC_API_KEY`), then OpenRouter (falls back to `emergencyFallbackWaypoints` with no key or on errors).
 - `tools/enrich.js`: adds `place{en,zh,country}` (OSM Nominatim reverse geocode of the start point, 1 req/s) and
@@ -74,7 +78,8 @@ approve, copy `code=` from the (unloadable) localhost redirect URL, then dispatc
 avg_hr, max_hr, calories, streams{location[[lat,lng]], hr, alt, dist(m), vel(m/s), grade(%), time(s)}`
 (all streams the same length), plus `meta{waypoints[{idx, type, title{en,zh}, subText{en,zh},
 tip{en,zh}, metrics{hr,pace}}], ai_tips, ai_generation{mode, model?, fallback_reason?, history_count}}`.
-`runs/index.json` is `[{id, name, date, distance_km}]`, newest first.
+`runs/index.json` is `[{id, name, date, distance_km, place?, photos?, start[lat,lng] (2 decimals, ~1 km), elev_gain_m,
+terrain flat|rolling|hilly}]`, newest first (`node tools/enrich.js index` rebuilds it offline).
 
 ## Commands
 No package.json; Node 20 built-ins only.
