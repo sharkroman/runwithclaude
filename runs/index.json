@@ -3,18 +3,19 @@
     "id": 21295045845,
     "name": "Afternoon Run",
     "date": "2026-12-10 16:15",
-    "distance_km": 10.31,
+    "distance_km": 4.94,
     "place": {
       "en": "凌庄子, Nankai District",
       "zh": "凌庄子, 南开区",
       "country": "cn"
     },
+    "photos": 1,
     "start": [
       39.08,
       117.15
     ],
-    "elev_gain_m": 163,
-    "terrain": "rolling"
+    "elev_gain_m": 159,
+    "terrain": "hilly"
   },
   {
     "id": 21282215039,
