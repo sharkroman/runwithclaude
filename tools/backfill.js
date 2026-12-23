@@ -636,7 +636,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     ...(otherRecent.length ? { [hike ? "runs_in_previous_14_days" : "hikes_in_previous_14_days"]: otherRecent.map(r => ({
       name: r.name, date: r.date, days_before: dayGap(runData.date, r.date), distance_km: r.distance_km, elev_gain_m: r.elev_gain_m, moving: r.moving, avg_hr: r.avg_hr, max_hr: r.max_hr
     })) } : {}),
-    ...(hike ? { upcoming_races: upcomingRaces(runData.date) } : {}),
+    ...(hike ? { run_count_previous_14_days: otherRecent.length, upcoming_races: upcomingRaces(runData.date) } : {}),
     instructions: {
       waypoint_count: `your choice, between ${MIN_WAYPOINTS} and ${maxPins}`,
       rule: hike ? "Pick the moments that explain how this hike went and what to do next time. Every moment must say something the others don't." : "Pick as many moments as this run genuinely warrants after comparing it with recent history: a short, steady, familiar run may need only 2-3; a long or eventful run (big climbs, pace or heart-rate shifts, a new route, a fade, a breakthrough) may need many more. Every moment must say something the others don't. Do NOT default to start, finish, summit, max HR, fastest split, or steepest grade unless they are genuinely the most interesting moments in this specific run.",
@@ -658,7 +658,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "Judge it as a hike: climbing rate (hike_stats.up.rate_mh, metres climbed per hour), how heart rate responds to the grade and recovers at rests, how evenly the climb was paced, and descent control and leg load.",
     "Walking pace, slow km splits and stops are normal. Never call them slow, a fade or a loss of fitness, never quote pace per km, and do not give running-form cues such as running cadence, turnover or surges.",
     "Useful advice covers short steps and rhythm on steep ground, keeping the climb conversational, controlled foot placement and quad load on the way down, and food, water, heat or poles when the data supports it.",
-    "Use runs_in_previous_14_days only to judge fatigue and what to do next; if you count recent runs, count them by days_before. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
+    "Use runs_in_previous_14_days only to judge fatigue and what to do next; for how many, quote run_count_previous_14_days. Check any distance or average grade you state against telemetry km and altitude. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
     "If upcoming_races has a hilly race, at most one note may say how this hike helps or what to change next time for it; name the race and stay realistic about the size difference.",
     "Refer to it as a hike (徒步), never a run (跑步). Titles should sound bespoke to this hike.",
     "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface, scenery or weather.",
@@ -774,7 +774,7 @@ async function regenTips(onlyId = null) {
     }
     const hike = isHike(runData);
     const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8, hike);
-    const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 8, !hike, 14);
+    const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 20, !hike, 14);
     const bundle = await generateWaypointBundle(runData, recentRuns, otherRecent);
     if (!bundle) {
       skipped++;
@@ -852,7 +852,7 @@ async function main() {
 
       const hike = isHike(runData);
       const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8, hike);
-      const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 8, !hike, 14);
+      const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 20, !hike, 14);
       const bundle = await generateWaypointBundle(runData, recentRuns, otherRecent);
       if (bundle) {
         runData.meta = runData.meta || {};
