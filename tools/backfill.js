@@ -520,7 +520,7 @@ function upcomingRaces(date) {
     const box = { window: {} };
     require("vm").runInNewContext(fs.readFileSync(path.join(ROOT_DIR, "assets", "roadbooks.js"), "utf8"), box);
     return box.window.RWC_ROADBOOKS.filter(r => r.gain > 0 && r.date > String(date).slice(0, 10))
-      .map(r => ({ name: r.name.en, date: r.date, km: r.km, climb_m: r.gain }));
+      .map(r => ({ name: r.name, date: r.date, km: r.km, climb_m: r.gain }));
   } catch { return []; }
 }
 // Template pins for a hike when the AI coach is unavailable: steepest climbing, summit, way down.
@@ -617,6 +617,8 @@ function llmResponseText(data) {
 }
 async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
   const hike = isHike(runData);
+  // Short hikes have few distinct moments: 3 pins up to 2 km, then about one more per 2 km.
+  const maxPins = hike ? clamp(2 + Math.ceil((runData.distance_km || 0) / 2), 3, 10) : MAX_WAYPOINTS;
   if (!llm.key) {
     if (!warnedMissingKey) warnFallback("No BEDROCK_API_KEY, ANTHROPIC_API_KEY or OPENROUTER_API_KEY is set, so the AI coach is skipped");
     warnedMissingKey = true;
@@ -632,7 +634,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     })) } : {}),
     ...(hike ? { upcoming_races: upcomingRaces(runData.date) } : {}),
     instructions: {
-      waypoint_count: `your choice, between ${MIN_WAYPOINTS} and ${MAX_WAYPOINTS}`,
+      waypoint_count: `your choice, between ${MIN_WAYPOINTS} and ${maxPins}`,
       rule: hike ? "Pick the moments that explain how this hike went and what to do next time. Every moment must say something the others don't." : "Pick as many moments as this run genuinely warrants after comparing it with recent history: a short, steady, familiar run may need only 2-3; a long or eventful run (big climbs, pace or heart-rate shifts, a new route, a fade, a breakthrough) may need many more. Every moment must say something the others don't. Do NOT default to start, finish, summit, max HR, fastest split, or steepest grade unless they are genuinely the most interesting moments in this specific run.",
       output_schema: {
         waypoints: [
@@ -648,7 +650,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
   };
   const hikePrompt = [
     "You are an experienced mountain-hiking and trail-running coach writing annotations for a single HIKE by someone who also trains for trail races.",
-    `Decide how many moments this hike deserves (${MIN_WAYPOINTS} to ${MAX_WAYPOINTS}); a short hike usually needs 3-5. Fewer, sharper notes beat padding.`,
+    `Decide how many moments this hike deserves (${MIN_WAYPOINTS} to ${maxPins}, never more). Fewer, sharper notes beat padding; merge neighbouring moments that make the same point.`,
     "Judge it as a hike: climbing rate (hike_stats.up.rate_mh, metres climbed per hour), how heart rate responds to the grade and recovers at rests, how evenly the climb was paced, and descent control and leg load.",
     "Walking pace, slow km splits and stops are normal. Never call them slow, a fade or a loss of fitness, never quote pace per km, and do not give running-form cues such as running cadence, turnover or surges.",
     "Useful advice covers short steps and rhythm on steep ground, keeping the climb conversational, controlled foot placement and quad load on the way down, and food, water, heat or poles when the data supports it.",
@@ -656,6 +658,9 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "If upcoming_races has a hilly race, at most one note may say how this hike helps or what to change next time for it; name the race and stay realistic about the size difference.",
     "Refer to it as a hike (徒步), never a run (跑步). Titles should sound bespoke to this hike.",
     "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface, scenery or weather.",
+    "This athlete's heart-rate zones: Z1 up to 120, Z2 121-150, Z3 151-165, Z4 166-179, Z5 180+. Describe effort by these: Z2 is comfortable, so do not call it a spike, redlining or too hard.",
+    "Heart rate in the first few minutes is only the warm-up; do not read anything into it. hike_stats.rest_min is the total standing time over the whole hike, not a stop at the summit.",
+    "Never mention idx, field names or raw elapsed seconds. In Chinese text copy race names exactly from upcoming_races.name.zh. Do not prescribe a weekly training plan, medical judgements about the heart, or scrambling technique.",
     "Elapsed seconds are time since the start, not clock time.",
     "Return valid JSON only, in instructions.output_schema."
   ].join(" ");
@@ -685,6 +690,12 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
         const text = llmResponseText(data);
         const parsed = parseJsonBlock(text);
         const normalized = normalizeWaypoints(parsed, runData);
+        if (hike && normalized && normalized.length > maxPins) {
+          console.error(`LLM returned ${normalized.length} pins, max ${maxPins} (attempt ${attempt})`);
+          error = "too_many_pins";
+          if (attempt < 2) continue;
+          normalized.length = maxPins;
+        }
         if (normalized) return { waypoints: finalizeWaypoints(normalized, runData) };
         console.error(`LLM waypoint parse failed (attempt ${attempt})`);
         error = "parse_failed";

@@ -69,6 +69,7 @@ function summarise(run) {
     downhill_km: r1(down.m / 1000), downhill_pace: pace(down.s, down.m),
     uphill_km: r1(up.m / 1000), uphill_pace: pace(up.s, up.m)
   });
+  if (row.hike) row.loss = (run.hike || hikeStats(st)).down.vert_m; // the hysteresis total overcounts on slow, noisy tracks
   return row;
 }
 
