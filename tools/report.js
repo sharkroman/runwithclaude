@@ -3,6 +3,7 @@
 // Used by the workflow to open a GitHub issue (which notifies the owner) after a new run.
 const fs = require("fs");
 const path = require("path");
+const { isHike } = require("./hike");
 
 const SITE = "https://sharkroman.github.io/runwithclaude/";
 const id = process.argv[2];
@@ -16,11 +17,14 @@ const dist = run.streams?.dist || [];
 const kmAt = idx => (typeof dist[idx] === "number" ? (dist[idx] / 1000).toFixed(1) : "?");
 const icon = { critical: "🔴", warning: "🟠", target: "🟢", neutral: "🔵" };
 
+const hike = isHike(run) ? run.hike || {} : null;
 const stats = [
+  hike && "🥾 Hike",
   `**${run.distance_km} km**`,
   run.moving && `${run.moving} moving`,
-  run.pace && `${run.pace} /km`,
+  !hike && run.pace && `${run.pace} /km`,
   run.elev_gain_m != null && `+${run.elev_gain_m} m`,
+  hike?.up?.rate_mh && `climbing ${hike.up.rate_mh} m/h`,
   run.avg_hr && `HR ${run.avg_hr} avg / ${run.max_hr} max`
 ].filter(Boolean).join(" · ");
 

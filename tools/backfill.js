@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { isHike, hikeStats } = require("./hike");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const OUT_DIR = path.join(ROOT_DIR, "runs");
@@ -131,7 +132,7 @@ function buildRun(activity, streams) {
 
   const distanceKm = Math.round((activity.distance / 10)) / 100;
 
-  return {
+  const run = {
     id: activity.id,
     name: activity.name || "",
     sport: activity.sport_type || activity.type || "Run",
@@ -153,6 +154,8 @@ function buildRun(activity, streams) {
       time: safe(time, 0),
     },
   };
+  if (isHike(run)) run.hike = hikeStats(run.streams);
+  return run;
 }
 
 const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
@@ -355,6 +358,7 @@ function buildLLMRunContext(runData) {
       max_hr: runData.max_hr,
       points: n
     },
+    ...(isHike(runData) ? { hike_stats: runData.hike || hikeStats(runData.streams) } : {}),
     terrain: {
       ...terrain,
       note: "grade_pct is measured over ~100 m of smoothed altitude; null means GPS dropped out there. GPS altitude is noisy, so trust terrain.class over any single grade value."
@@ -510,6 +514,41 @@ function emergencyFallbackWaypoints(runData, recentRuns) {
   }
   return finalizeWaypoints(candidatePool, runData);
 }
+// Races still ahead on the day of the activity, from the same list the site uses.
+function upcomingRaces(date) {
+  try {
+    const box = { window: {} };
+    require("vm").runInNewContext(fs.readFileSync(path.join(ROOT_DIR, "assets", "roadbooks.js"), "utf8"), box);
+    return box.window.RWC_ROADBOOKS.filter(r => r.gain > 0 && r.date > String(date).slice(0, 10))
+      .map(r => ({ name: r.name.en, date: r.date, km: r.km, climb_m: r.gain }));
+  } catch { return []; }
+}
+// Template pins for a hike when the AI coach is unavailable: steepest climbing, summit, way down.
+function hikeFallbackWaypoints(runData) {
+  const { dist = [], hr = [] } = runData.streams || {};
+  const h = runData.hike || hikeStats(runData.streams);
+  if (!dist.length || !h) return null;
+  const at = km => { const i = dist.findIndex(d => d >= km * 1000); return i < 0 ? dist.length - 1 : i; };
+  const hrAt = i => (hr[i] > 30 ? Math.round(hr[i]) : null);
+  const pins = [];
+  const climb = h.splits_500m.filter(s => s.up_m >= 20).sort((a, b) => b.up_m - a.up_m)[0];
+  if (climb) {
+    const i = at(climb.from_km + 0.25);
+    pins.push({ idx: i, type: "warning", title: localText("Biggest climb", "爬升最集中的一段"), tip: localText(
+      `This half kilometre gained ${climb.up_m} m in ${climb.min} min${climb.hr ? ` at HR ${climb.hr}` : ""}. Short steps and a steady breathing rhythm keep the effort even.`,
+      `这半公里爬升 ${climb.up_m} 米，用时 ${climb.min} 分钟${climb.hr ? `，平均心率 ${climb.hr}` : ""}。小步幅、稳定呼吸，让用力保持均匀。`) });
+  }
+  if (h.up.vert_m >= 20) pins.push({ idx: h.summit.idx, type: "target", title: localText("High point", "最高点"), tip: localText(
+    `${h.summit.m} m after ${h.summit.min} min${h.up.rate_mh ? `, climbing at about ${h.up.rate_mh} m per hour` : ""}${hrAt(h.summit.idx) ? `, HR ${hrAt(h.summit.idx)}` : ""}.`,
+    `${h.summit.min} 分钟后到达 ${h.summit.m} 米${h.up.rate_mh ? `，爬升速度约每小时 ${h.up.rate_mh} 米` : ""}${hrAt(h.summit.idx) ? `，心率 ${hrAt(h.summit.idx)}` : ""}。`) });
+  const drop = h.splits_500m.filter(s => s.down_m >= 20).sort((a, b) => b.down_m - a.down_m)[0];
+  if (drop) pins.push({ idx: at(drop.from_km + 0.25), type: "critical", title: localText("Steepest way down", "下降最集中的一段"), tip: localText(
+    `${drop.down_m} m down in half a kilometre${drop.hr ? ` at HR ${drop.hr}` : ""}. The quads do the braking here, so expect any soreness to come from this part.`,
+    `半公里下降 ${drop.down_m} 米${drop.hr ? `，平均心率 ${drop.hr}` : ""}。这里股四头肌一直在刹车，之后如果酸痛，多半来自这一段。`) });
+  if (!pins.length) pins.push({ idx: dist.length - 1, type: "neutral", title: localText("Easy time on feet", "轻松徒步"), tip: localText(
+    `${runData.distance_km} km on gentle ground: low-stress time on feet.`, `${runData.distance_km} 公里平缓路线，低强度的步行积累。`) });
+  return finalizeWaypoints(pins, runData);
+}
 function extractMessageText(message) {
   if (!message) return "";
   if (typeof message.content === "string") return message.content;
@@ -576,7 +615,8 @@ function llmResponseText(data) {
   }
   return extractMessageText(data?.choices?.[0]?.message);
 }
-async function generateLLMWaypoints(runData, recentRuns) {
+async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
+  const hike = isHike(runData);
   if (!llm.key) {
     if (!warnedMissingKey) warnFallback("No BEDROCK_API_KEY, ANTHROPIC_API_KEY or OPENROUTER_API_KEY is set, so the AI coach is skipped");
     warnedMissingKey = true;
@@ -585,10 +625,15 @@ async function generateLLMWaypoints(runData, recentRuns) {
   let error = "unknown";
   const context = {
     current_run: buildLLMRunContext(runData),
+    // Same activity type only: hikes and runs must not share pace or heart-rate baselines.
     recent_history: buildRecentHistory(recentRuns),
+    ...(otherRecent.length ? { [hike ? "runs_in_previous_14_days" : "hikes_in_previous_14_days"]: otherRecent.map(r => ({
+      name: r.name, date: r.date, distance_km: r.distance_km, elev_gain_m: r.elev_gain_m, moving: r.moving, avg_hr: r.avg_hr, max_hr: r.max_hr
+    })) } : {}),
+    ...(hike ? { upcoming_races: upcomingRaces(runData.date) } : {}),
     instructions: {
       waypoint_count: `your choice, between ${MIN_WAYPOINTS} and ${MAX_WAYPOINTS}`,
-      rule: "Pick as many moments as this run genuinely warrants after comparing it with recent history: a short, steady, familiar run may need only 2-3; a long or eventful run (big climbs, pace or heart-rate shifts, a new route, a fade, a breakthrough) may need many more. Every moment must say something the others don't. Do NOT default to start, finish, summit, max HR, fastest split, or steepest grade unless they are genuinely the most interesting moments in this specific run.",
+      rule: hike ? "Pick the moments that explain how this hike went and what to do next time. Every moment must say something the others don't." : "Pick as many moments as this run genuinely warrants after comparing it with recent history: a short, steady, familiar run may need only 2-3; a long or eventful run (big climbs, pace or heart-rate shifts, a new route, a fade, a breakthrough) may need many more. Every moment must say something the others don't. Do NOT default to start, finish, summit, max HR, fastest split, or steepest grade unless they are genuinely the most interesting moments in this specific run.",
       output_schema: {
         waypoints: [
           {
@@ -601,7 +646,20 @@ async function generateLLMWaypoints(runData, recentRuns) {
       }
     }
   };
-  const prompt = [
+  const hikePrompt = [
+    "You are an experienced mountain-hiking and trail-running coach writing annotations for a single HIKE by someone who also trains for trail races.",
+    `Decide how many moments this hike deserves (${MIN_WAYPOINTS} to ${MAX_WAYPOINTS}); a short hike usually needs 3-5. Fewer, sharper notes beat padding.`,
+    "Judge it as a hike: climbing rate (hike_stats.up.rate_mh, metres climbed per hour), how heart rate responds to the grade and recovers at rests, how evenly the climb was paced, and descent control and leg load.",
+    "Walking pace, slow km splits and stops are normal. Never call them slow, a fade or a loss of fitness, never quote pace per km, and do not give running-form cues such as running cadence, turnover or surges.",
+    "Useful advice covers short steps and rhythm on steep ground, keeping the climb conversational, controlled foot placement and quad load on the way down, and food, water, heat or poles when the data supports it.",
+    "Use runs_in_previous_14_days only to judge fatigue and what to do next. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
+    "If upcoming_races has a hilly race, at most one note may say how this hike helps or what to change next time for it; name the race and stay realistic about the size difference.",
+    "Refer to it as a hike (徒步), never a run (跑步). Titles should sound bespoke to this hike.",
+    "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface, scenery or weather.",
+    "Elapsed seconds are time since the start, not clock time.",
+    "Return valid JSON only, in instructions.output_schema."
+  ].join(" ");
+  const prompt = hike ? hikePrompt : [
     "You are writing elite running-coach annotations for a single run.",
     "Use the run telemetry and recent history provided.",
     `Decide how many moments this run deserves (${MIN_WAYPOINTS} to ${MAX_WAYPOINTS}) by interpreting it against the recent history, then choose that many from anywhere in the run.`,
@@ -612,6 +670,7 @@ async function generateLLMWaypoints(runData, recentRuns) {
     "Each note should reference what is happening around that point in the telemetry.",
     "Describe terrain only from current_run.terrain and grade_pct: if terrain.class is flat, call it a flat run and do not write about climbs, ramps, scrambles or descents; a short altitude or grade blip next to a GPS dropout is sensor noise, not a hill.",
     "Elapsed seconds in telemetry are run time, not clock time; quote durations and km, not timestamps.",
+    "If hikes_in_previous_14_days is present, use it only as extra leg load and climbing, never as a pace baseline.",
     "Return valid JSON only."
   ].join(" ");
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -638,8 +697,8 @@ async function generateLLMWaypoints(runData, recentRuns) {
   warnFallback(`${llm.label} call failed for run ${runData.id} (${error})`);
   return { error };
 }
-async function generateWaypointBundle(runData, recentRuns) {
-  const result = await generateLLMWaypoints(runData, recentRuns);
+async function generateWaypointBundle(runData, recentRuns, otherRecent = []) {
+  const result = await generateLLMWaypoints(runData, recentRuns, otherRecent);
   const llmWaypoints = result.waypoints;
   if (llmWaypoints) {
     return {
@@ -652,7 +711,7 @@ async function generateWaypointBundle(runData, recentRuns) {
       }
     };
   }
-  const fallback = emergencyFallbackWaypoints(runData, recentRuns);
+  const fallback = isHike(runData) ? hikeFallbackWaypoints(runData) : emergencyFallbackWaypoints(runData, recentRuns);
   if (!fallback) return null;
   return {
     waypoints: fallback,
@@ -673,11 +732,13 @@ function loadRunById(id) {
     return null;
   }
 }
-function loadRecentRuns(indexData, targetDate, currentId, limit = 8) {
+// Earlier activities of the same type (hike or run), newest first.
+function loadRecentRuns(indexData, targetDate, currentId, limit = 8, hike = false, maxDays = Infinity) {
   const date = tryParseDate(targetDate);
   if (!date) return [];
   return indexData
-    .filter(r => r.id !== currentId && tryParseDate(r.date) && tryParseDate(r.date) < date)
+    .filter(r => r.id !== currentId && tryParseDate(r.date) && tryParseDate(r.date) < date
+      && isHike(r) === hike && date - tryParseDate(r.date) <= maxDays * 864e5)
     .sort((a, b) => tryParseDate(b.date) - tryParseDate(a.date))
     .slice(0, limit)
     .map(r => loadRunById(r.id))
@@ -696,8 +757,10 @@ async function regenTips(onlyId = null) {
       skipped++;
       continue;
     }
-    const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8);
-    const bundle = await generateWaypointBundle(runData, recentRuns);
+    const hike = isHike(runData);
+    const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8, hike);
+    const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 8, !hike, 14);
+    const bundle = await generateWaypointBundle(runData, recentRuns, otherRecent);
     if (!bundle) {
       skipped++;
       continue;
@@ -734,8 +797,8 @@ async function main() {
     activities = await stravaGet("https://www.strava.com/api/v3/athlete/activities?per_page=10", token);
   }
   
-  const runs = activities.filter(a => a.type === "Run" || a.type === "TrailRun");
-  console.log(`Found ${runs.length} runs to process`);
+  const runs = activities.filter(a => a.type === "Run" || a.type === "TrailRun" || isHike(a));
+  console.log(`Found ${runs.length} runs/hikes to process`);
   
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -772,8 +835,10 @@ async function main() {
       const runData = buildRun(detail || act, streams);
       if(runData.streams.location.length === 0) continue;
 
-      const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8);
-      const bundle = await generateWaypointBundle(runData, recentRuns);
+      const hike = isHike(runData);
+      const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8, hike);
+      const otherRecent = loadRecentRuns(indexData, runData.date, runData.id, 8, !hike, 14);
+      const bundle = await generateWaypointBundle(runData, recentRuns, otherRecent);
       if (bundle) {
         runData.meta = runData.meta || {};
         runData.meta.waypoints = bundle.waypoints;
@@ -800,6 +865,7 @@ async function main() {
         name: runData.name,
         date: runData.date,
         distance_km: runData.distance_km,
+        ...(hike ? { sport: "Hike" } : {}),
         ...(runData.place ? { place: runData.place } : {}),
         ...(runData.photos?.length ? { photos: runData.photos.length } : {})
       });
@@ -815,4 +881,5 @@ async function main() {
   if (newIds.length) fs.writeFileSync(path.join(ROOT_DIR, ".new-runs"), newIds.join("\n") + "\n");
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { buildRun, buildLLMRunContext, hikeFallbackWaypoints, loadRecentRuns, upcomingRaces, generateWaypointBundle };

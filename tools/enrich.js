@@ -6,6 +6,7 @@
 // Photos: Strava GET /activities/{id}/photos; stores CloudFront image URLs (hotlinked, not copied into the repo).
 const fs = require("fs");
 const path = require("path");
+const { isHike } = require("./hike");
 
 const ROOT = path.join(__dirname, "..");
 const DIR = path.join(ROOT, "runs");
@@ -80,6 +81,7 @@ function writeIndex(runs) {
     const perKm = r.distance_km > 0 ? (r.elev_gain_m || 0) / r.distance_km : 0;
     return {
       id: r.id, name: r.name, date: r.date, distance_km: r.distance_km,
+      ...(isHike(r) ? { sport: "Hike" } : {}),
       ...(r.place ? { place: r.place } : {}), ...(r.photos?.length ? { photos: r.photos.length } : {}),
       ...(s ? { start: [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100] } : {}),
       elev_gain_m: r.elev_gain_m || 0, terrain: perKm < 10 ? "flat" : perKm < 25 ? "rolling" : "hilly"

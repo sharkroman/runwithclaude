@@ -1,6 +1,6 @@
 # runwithclaude: running coach
 
-Static GitHub Pages site (`index.html`) showing trail runs from Strava, with AI coaching
+Static GitHub Pages site (`index.html`) showing trail runs and hikes from Strava, with AI coaching
 pins per run and a browser-side AI coach chat. Data is produced by a Node script run in
 GitHub Actions and committed to `runs/`.
 
@@ -20,6 +20,9 @@ GitHub Actions and committed to `runs/`.
   Linked from the dashboard nav ("Run atlas").
 - `tools/backfill.js`: fetches Strava activities and streams, builds run JSON, and generates
   waypoints through the first configured provider: Amazon Bedrock (`BEDROCK_API_KEY`, Anthropic Messages format), the Anthropic API (`ANTHROPIC_API_KEY`), then OpenRouter (falls back to `emergencyFallbackWaypoints` with no key or on errors).
+- `tools/hike.js`: `isHike` + `hikeStats` (climb/descent rate in vertical m/h, rest, summit, 500 m splits), stored as `hike` in
+  hike files. Hikes (`sport: "Hike"`) have their own coach prompt, HR colour range, pin metrics (grade, not pace) and "Climb & descent"
+  card; keep them out of running pace/volume baselines (`loadRecentRuns` matches the activity type). Other sports are not imported.
 - `tools/enrich.js`: adds `place{en,zh,country}` (OSM Nominatim reverse geocode of the start point, 1 req/s) and
   `photos[{url,w,h,caption}]` (Strava activity photos, hotlinked CloudFront URLs; `photos_checked` date) to run files,
   re-checks photos for runs from the last 7 days, and rebuilds `runs/index.json` (adds `place`, `photos` count).

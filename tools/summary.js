@@ -4,6 +4,7 @@
 //   node tools/summary.js
 const fs = require("fs");
 const path = require("path");
+const { isHike, hikeStats } = require("./hike");
 
 const DIR = path.join(__dirname, "..", "runs");
 const HYST = 3;          // metres of reversal needed before a climb/descent counts as ended (GPS noise)
@@ -23,6 +24,10 @@ function summarise(run) {
     id: run.id, date: run.date, name: run.name, sport: run.sport, place: run.place?.en, km: run.distance_km,
     gain: run.elev_gain_m, moving: run.moving, pace: run.pace, hr: run.avg_hr, hr_max: run.max_hr
   };
+  if (isHike(run)) {
+    const h = run.hike || hikeStats(st);
+    if (h) row.hike = { up_min: h.up.min, climb_rate_mh: h.up.rate_mh, down_min: h.down.min, descent_rate_mh: h.down.rate_mh, rest_min: h.rest_min };
+  }
   if (alt.length < 2) return row;
 
   // Total descent and the biggest single continuous descent, with hysteresis against GPS jitter.
@@ -74,4 +79,4 @@ const rows = fs.readdirSync(DIR).filter(f => /^\d+\.json$/.test(f)).map(f => {
 
 const out = { note: `Downhill/uphill = samples with grade <= -${STEEP}% / >= ${STEEP}%. Descents use ${HYST} m hysteresis.`, runs: rows };
 fs.writeFileSync(path.join(DIR, "summary.json"), JSON.stringify(out));
-console.log(`summary: ${rows.length} runs -> runs/summary.json`);
+console.log(`summary: ${rows.length} activities -> runs/summary.json`);

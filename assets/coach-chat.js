@@ -303,7 +303,7 @@
   async function recentRuns(base, n = 6) {
     try {
       const idx = await (await fetch(base + "runs/index.json", { cache: "no-cache" })).json();
-      const runs = await Promise.all(idx.slice(0, n).map(r =>
+      const runs = await Promise.all(idx.filter(r => r.sport !== "Hike").slice(0, n).map(r =>
         fetch(`${base}runs/${r.id}.json`).then(x => x.json()).catch(() => null)));
       return runs.filter(Boolean).map(r =>
         `- ${r.date} "${r.name}": ${r.distance_km} km, +${r.elev_gain_m} m, ${r.moving} moving, ${r.pace}/km, HR ${r.avg_hr} avg / ${r.max_hr} max`
@@ -318,6 +318,10 @@
       const sum = await (await fetch(base + "runs/summary.json", { cache: "no-cache" })).json();
       const runs = (sum.runs || []).filter(r => /run/i.test(r.sport || "Run"));
       if (!runs.length) throw new Error("empty");
+      // Hikes are listed apart so their walking pace never mixes with running pace or volume.
+      const hikes = (sum.runs || []).filter(r => /^hike$/i.test(r.sport || ""));
+      const hikeLines = hikes.map(r => "- " + [`${r.date.slice(0, 10)} "${r.name}"`, r.place && `in ${r.place}`, `${r.km} km`, `+${r.gain}/−${r.loss ?? "?"} m`,
+        `${r.moving} moving`, r.hr && `HR ${r.hr}/${r.hr_max}`, r.hike?.climb_rate_mh && `climbing ${r.hike.climb_rate_mh} vertical m/h`].filter(Boolean).join(", ")).join("\n");
       const months = {};
       for (const r of runs) {
         const m = months[r.date.slice(0, 7)] ||= { n: 0, km: 0, gain: 0, loss: 0 };
@@ -339,7 +343,9 @@ Downhill/uphill = time on grades ≤ −4% / ≥ 4%; "longest descent" = biggest
 Monthly volume:
 ${monthLines}
 Every run, newest first:
-${runLines}`;
+${runLines}${hikes.length ? `
+Hikes (climbing and leg load, not running volume), newest first:
+${hikeLines}` : ""}`;
     } catch {
       const recent = await recentRuns(base, fallbackN);
       return recent ? `Most recent ${fallbackN} runs only (full history unavailable):\n${recent}` : "";

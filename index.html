@@ -86,6 +86,11 @@
   .zrow .zl{width:26px;font-size:11px;color:var(--dim)}
   .zrow .zb{flex:1;height:14px;background:var(--panel2);border-radius:4px;overflow:hidden}
   .zrow .zf{height:100%;border-radius:4px}
+  .climb-row{display:grid;grid-template-columns:44px 1fr 132px;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--dim)}
+  .climb-row .zb{height:14px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .climb-row .zf{height:100%;border-radius:4px}
+  .climb-row .mono{text-align:right}
+  .climb-note{margin-top:10px;font-size:11px;line-height:1.5;color:var(--dim)}
   .zrow .zp{width:38px;text-align:right;font-size:11px;color:var(--dim)}
   footer{margin-top:16px;font-size:10.5px;color:var(--faint);line-height:1.6;padding:0 2px}
   #status{padding:40px 12px;text-align:center;color:var(--dim);font-size:13px}
@@ -114,7 +119,7 @@
   /* Phone: one column; .col wrappers vanish and "order" sets the sequence. */
   #content{display:flex;flex-direction:column}
   .col{display:contents}
-  .o-map{order:1} #photos-card{order:1} #annotations{order:2} .o-prof{order:3} .o-sum{order:4} .o-zones{order:5} #chat-card{order:6} #footer{order:7}
+  .o-map{order:1} #photos-card{order:1} #annotations{order:2} .o-prof{order:3} .o-climb{order:3} .o-sum{order:4} .o-zones{order:5} #chat-card{order:6} #footer{order:7}
   #chat-card{--cc-ink:var(--txt);--cc-dim:var(--dim);--cc-line:var(--line);--cc-bg:var(--bg);--cc-soft:var(--panel2)}
   #chat-card .cc-title{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);font-weight:700}
 
@@ -149,7 +154,7 @@
   <div id="content" style="display:none">
     <header>
       <nav class="sitenav" aria-label="Site navigation" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px">
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);min-width:0"><span data-i18n="nav_runs">Run reviews</span><select id="run-selector" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-family:inherit;font-size:13px;cursor:pointer"></select></label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);min-width:0"><span data-i18n="nav_runs">Runs &amp; hikes</span><select id="run-selector" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-family:inherit;font-size:13px;cursor:pointer"></select></label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);min-width:0"><span data-i18n="roadbooks">Roadbooks</span><select id="roadbooks" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-family:inherit;font-size:13px;cursor:pointer"></select></label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);min-width:0"><span data-i18n="nav_map">Run atlas</span><a href="map/" style="display:block;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:13px;text-decoration:none;text-transform:none;letter-spacing:0"><span data-i18n="nav_map_cta">World map + timeline →</span></a></label>
       </nav>
@@ -182,6 +187,11 @@
         <span><span style="color:var(--amber)">■</span> <span data-i18n="heart_rate">heart rate</span></span>
         <span style="margin-left:auto" data-i18n="pins">dots = coaching pins</span>
       </div>
+    </div>
+
+    <div class="card o-climb" id="climb-card" hidden>
+      <h2 data-i18n="climb_card">Climb &amp; descent</h2>
+      <div id="climb"></div>
     </div>
 
     <div class="card o-sum">
@@ -231,13 +241,19 @@ const I18N = {
     fade_det: "Pace bleeds back as the descent flattens and fatigue lands. Keep turnover up through the final rollers.",
     finish_det: "Back near the trailhead. A steady out-and-back climb.",
     source: "Source: Strava activity",
-    footer_text: "Streams fetched at high resolution from Strava by a GitHub Actions workflow.<br>Contours come from public Terrarium DEM tiles (© Mapzen, USGS, NOAA and others; <a href=\"https://github.com/tilezen/joerd/blob/master/docs/attribution.md\">credits</a>); the interval adapts to the terrain. Route color = heart rate (green ≤145 → red ≥175 bpm).",
+    footer_text: "Streams fetched at high resolution from Strava by a GitHub Actions workflow.<br>Contours come from public Terrarium DEM tiles (© Mapzen, USGS, NOAA and others; <a href=\"https://github.com/tilezen/joerd/blob/master/docs/attribution.md\">credits</a>); the interval adapts to the terrain.",
     chat_title: "AI Coach (OpenRouter)", api_key: "API Key:", model: "Model:", chat_placeholder: "Ask about your run...", send: "Send",
-    select_run: "-- Select a previous run --",
+    select_run: "-- Select a run or hike --",
     race_next: "Next race", race_done: "Race roadbook", race_days: "days", race_today: "Race day",
     race_open: "Course, pacing & photo stops →",
     roadbooks: "Roadbooks", nav_map: "Run atlas", nav_map_cta: "World map + timeline →",
-    nav_runs: "Run reviews",
+    nav_runs: "Runs & hikes", hike: "Hike", run: "Run", title: "Run With Claude",
+    climb_rate: "m/h climbing", summit_alt: "high point m", climb_card: "Climb & descent",
+    leg_up: "Up", leg_down: "Down", leg_flat: "Gentle", leg_rest: "Rest", min: "min", per_h: "m/h",
+    climb_note: "Rates are vertical metres per hour. Climbing and descending mean grades of 4% or more.",
+    hike_summit_line: (h) => `High point ${h.m} m at km ${h.km}, ${h.min} min after the start.`,
+    hr_scale: "Route color = heart rate (green ≤145 → red ≥175 bpm).",
+    hike_hr_scale: "Route color = heart rate on a hiking scale (green ≤100 → red ≥150 bpm).",
     rb_pick: "Choose a roadbook",
     key_note: "Kept only in this browser tab; cleared when you close it."
   },
@@ -258,13 +274,19 @@ const I18N = {
     fade_det: "随着下坡变缓和疲劳袭来，配速开始下降。在最后的起伏路段保持步频。",
     finish_det: "回到起点附近。一次稳定的折返爬升训练。",
     source: "数据来源: Strava 活动",
-    footer_text: "由 GitHub Actions 从 Strava 获取高精度轨迹数据。<br>等高线来自公开 Terrarium DEM 地形瓦片（© Mapzen、USGS、NOAA 等；<a href=\"https://github.com/tilezen/joerd/blob/master/docs/attribution.md\">数据来源</a>），等高距随地形自动调整。轨迹颜色 = 心率 (绿色 ≤145 → 红色 ≥175 bpm)。",
+    footer_text: "由 GitHub Actions 从 Strava 获取高精度轨迹数据。<br>等高线来自公开 Terrarium DEM 地形瓦片（© Mapzen、USGS、NOAA 等；<a href=\"https://github.com/tilezen/joerd/blob/master/docs/attribution.md\">数据来源</a>），等高距随地形自动调整。",
     chat_title: "AI 教练 (OpenRouter)", api_key: "API 密钥:", model: "模型:", chat_placeholder: "询问关于这次跑步的建议...", send: "发送",
     select_run: "-- 选择历史记录 --",
     race_next: "下一场比赛", race_done: "赛事路书", race_days: "天", race_today: "比赛日",
     race_open: "路线、配速与摄影点 →",
     roadbooks: "路书", nav_map: "足迹地图", nav_map_cta: "世界地图 + 时间轴 →",
-    nav_runs: "跑步复盘",
+    nav_runs: "跑步与徒步", hike: "徒步", run: "跑步", title: "Run With Claude",
+    climb_rate: "米/时 爬升", summit_alt: "最高点 米", climb_card: "爬升与下降",
+    leg_up: "上坡", leg_down: "下坡", leg_flat: "缓坡", leg_rest: "休息", min: "分钟", per_h: "米/时",
+    climb_note: "速度为每小时垂直米数；坡度达到 4% 以上才计为上坡或下坡。",
+    hike_summit_line: (h) => `最高点 ${h.m} 米，位于 ${h.km} 公里处，出发后 ${h.min} 分钟到达。`,
+    hr_scale: "轨迹颜色 = 心率 (绿色 ≤145 → 红色 ≥175 bpm)。",
+    hike_hr_scale: "轨迹颜色 = 徒步心率刻度 (绿色 ≤100 → 红色 ≥150 bpm)。",
     rb_pick: "选择路书",
     key_note: "只保存在当前标签页，关闭后即清除。"
   }
@@ -310,7 +332,7 @@ function setLang(l) {
   renderRaceCard(); renderRoadbooks();
 
   if (window.runsIndex) populateRunSelector(window.runsIndex);
-  if(D) { renderMeta(); renderAnnotations(); renderZones(); }
+  if(D) { renderMeta(); renderAnnotations(); renderZones(); renderClimb(); }
   if (typeof chat !== "undefined") chat.setLang();
   renderContourNote();
 }
@@ -331,7 +353,7 @@ function populateRunSelector(indexData) {
     const opt = document.createElement("option");
     opt.value = r.id;
     const where = r.place ? ` · ${r.place[LANG] || r.place.en}` : "";
-    opt.textContent = `${r.date.split(" ")[0]} · ${r.distance_km} ${t("km")} · ${r.name}${where}${r.photos ? " · 📷" : ""}`;
+    opt.textContent = `${r.sport === "Hike" ? "🥾 " : ""}${r.date.split(" ")[0]} · ${r.distance_km} ${t("km")} · ${r.name}${where}${r.photos ? " · 📷" : ""}`;
     if(r.id == RUN_ID) opt.selected = true;
     sel.appendChild(opt);
   });
@@ -392,8 +414,11 @@ function buildWaypoints(){
   ];
 }
 
+function isHike(){ return !!D && /^hike$/i.test(D.meta.sport || ""); }
+// Hikes sit at lower heart rates, so they get their own colour range or the whole track is green.
 function hrColor(hr){
-  const t_val = Math.max(0, Math.min(1, (hr-145)/30));
+  const [lo, span] = isHike() ? [100, 50] : [145, 30];
+  const t_val = Math.max(0, Math.min(1, (hr-lo)/span));
   if (t_val < 0.5) {
     const f = t_val * 2;
     const r = Math.round(46 + f*(217-46)), g = Math.round(133 + f*(119-133)), b = Math.round(64 + f*(87-64));
@@ -409,6 +434,25 @@ function paceStr(v){
   if(!v || v<0.3) return "—";
   const s = 1000/v, m = Math.floor(s/60), ss = Math.round(s%60);
   return `${m}:${String(ss).padStart(2,"0")}`;
+}
+// Grade over ~100 m around sample i (Strava's per-sample grade is GPS noise), for hikes.
+function gradeAt(i){
+  let a = i, b = i;
+  while (a > 0 && D.dist[i] - D.dist[a] < 50) a--;
+  while (b < N - 1 && D.dist[b] - D.dist[i] < 50) b++;
+  const med = k => { const w = D.alt.slice(Math.max(0, k - 7), k + 8).sort((x, y) => x - y); return w[w.length >> 1]; };
+  const run = D.dist[b] - D.dist[a];
+  return run > 20 ? Math.round((med(b) - med(a)) / run * 100) : 0;
+}
+// Pace for runs; grade for hikes, where min/km means little.
+function effortStr(i){
+  if (!isHike()) return `${paceStr(D.vel[i])}${t('pace')}`;
+  const g = gradeAt(i);
+  return `${g > 0 ? "↗ +" : g < 0 ? "↘ −" : "→ "}${Math.abs(g)}%`;
+}
+function hms(v){
+  const [m, s] = String(v || "").split(":").map(Number);
+  return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}:${String(s || 0).padStart(2, "0")}` : v;
 }
 function localizeText(v){
   if(v==null) return "";
@@ -632,7 +676,7 @@ function renderMap(){
       const py = (RY[bestIdx]+PAD) / scaleY;
       tooltip.style.left = px + "px";
       tooltip.style.top = py + "px";
-      tooltip.innerHTML = `HR ${D.hr[bestIdx]} <span style="color:#A39E93;margin:0 4px">|</span> ${paceStr(D.vel[bestIdx])}${t('pace')}`;
+      tooltip.innerHTML = `HR ${D.hr[bestIdx]} <span style="color:#A39E93;margin:0 4px">|</span> ${effortStr(bestIdx)}`;
       tooltip.style.display = "block";
     } else {
       tooltip.style.display = "none";
@@ -682,7 +726,7 @@ function renderAnnotations(){
       `<div class="n" style="background:${c}">${k+1}</div>
        <div>
          <div class="t" style="color:${c}">${titleText}</div>
-         <div class="m mono">${subText}${hrStr} · ${paceStr(D.vel[i])}${t('pace')}</div>
+         <div class="m mono">${subText}${hrStr} · ${effortStr(i)}</div>
          <div class="d">${detailText}</div>
        </div>`;
     wrap.appendChild(div);
@@ -808,11 +852,15 @@ function renderMeta(){
   const chips=document.getElementById("chips");
   chips.innerHTML="";
   const addChip=tx=>{const s=document.createElement("span");s.className="chip";s.textContent=tx;chips.appendChild(s);};
-  if(m.sport||m.date) addChip(`${m.sport||"Run"}${m.date?" · "+m.date:""}`);
+  if(m.sport||m.date) addChip(`${isHike() ? "🥾 " + t("hike") : m.sport||"Run"}${m.date?" · "+m.date:""}`);
   if(m.distance_km!=null) addChip(`${m.distance_km} ${t('km')} · +${m.elev_gain_m} m`);
   addChip(m.place ? `📍 ${m.place[LANG] || m.place.en}` : `${latMin.toFixed(2)}°N`);
 
-  const stats=[
+  const h = isHike() ? m.hike : null;
+  const stats = isHike() ? [
+    [m.distance_km, t('km')],[hms(m.moving), t('moving')],[m.elev_gain_m, t('elev_m')],[h?.up?.rate_mh, t('climb_rate')],
+    [m.avg_hr, t('avg_hr')],[m.max_hr, t('max_hr')],[h?.summit?.m, t('summit_alt')],[m.calories, t('kcal')]
+  ] : [
     [m.distance_km, t('km')],[m.moving, t('moving')],[m.pace, t('pace')],[m.elev_gain_m, t('elev_m')],
     [m.avg_hr, t('avg_hr')],[m.max_hr, t('max_hr')],[m.calories, t('kcal')],[N, t('points')]
   ];
@@ -827,22 +875,47 @@ function renderMeta(){
 
   document.getElementById("footer").innerHTML =
     `${t('source')} ${m.id} “${m.name||""}” · ${m.distance_km} ${t('km')}${m.date?" · "+m.date:""}.<br><br>`+
-    t('footer_text');
+    t('footer_text') + ' ' + t(isHike() ? 'hike_hr_scale' : 'hr_scale');
+}
+
+// Hikes only: time split into climbing, descending, gentle ground and rest, with vertical speed.
+function renderClimb(){
+  const card = document.getElementById("climb-card"), h = isHike() ? D.meta.hike : null;
+  card.hidden = !h;
+  if (!h) return;
+  const rows = [["leg_up", h.up.min, "#D97757", h.up.rate_mh], ["leg_down", h.down.min, "#3B71CA", h.down.rate_mh],
+                ["leg_flat", h.flat.min, "#2E8540"], ["leg_rest", h.rest_min, "#A39E93"]];
+  const total = rows.reduce((s, r) => s + r[1], 0) || 1;
+  document.getElementById("climb").innerHTML = rows.map(([k, min, c, rate]) =>
+    `<div class="climb-row"><span>${t(k)}</span><div class="zb"><div class="zf" style="width:${(min / total * 100).toFixed(1)}%;background:${c}"></div></div>` +
+    `<span class="mono">${min} ${t("min")}${rate ? ` · ${rate} ${t("per_h")}` : ""}</span></div>`).join("") +
+    `<p class="climb-note">${h.up.vert_m >= 20 ? t("hike_summit_line")(h.summit) + "<br>" : ""}${t("climb_note")}</p>`;
 }
 
 // AI coach chat (shared module, assets/coach-chat.js).
 const chat = CoachChat.mount(document.getElementById("chat-card"), {
   lang: () => LANG,
   base: "",
-  label: () => `Run ${(D.meta.date || "").slice(0, 10)} ${D.meta.name || ""}`.trim(),
-  intro: { en: "Ask about this run: pacing, heart rate, what to change next time.",
-           zh: "就这次跑步提问：配速、心率、下次该怎么调整。" },
-  placeholder: { en: "Ask about this run…", zh: "问问这次跑步…" },
+  label: () => `${isHike() ? "Hike" : "Run"} ${(D.meta.date || "").slice(0, 10)} ${D.meta.name || ""}`.trim(),
+  intro: { en: "Ask about this activity: effort, heart rate, what to change next time.",
+           zh: "就这次活动提问：强度、心率、下次该怎么调整。" },
+  placeholder: { en: "Ask about this activity…", zh: "问问这次活动…" },
   context: async () => {
     const m = D.meta;
     const pins = (WAY || []).map((w, k) =>
       `${k + 1}. km ${(D.dist[w.idx] / 1000).toFixed(2)} · ${localizeText(w.title) || w.tKey || ""}: ${localizeText(w.tip) || ""}`).join("\n");
     const history = await CoachChat.trainingLog("");
+    if (isHike()) {
+      const h = m.hike;
+      return `You are an experienced mountain-hiking and trail-running coach. The athlete, who also trains for trail races, is looking at one of their Strava HIKES. Judge it by climbing rate, heart-rate response, pacing of the climb and descent load; walking pace and stops are normal, so do not compare it with running pace.
+Hike "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${hms(m.moving)} moving, HR ${m.avg_hr} avg / ${m.max_hr} max.${h ? `
+Climbing ${h.up.min} min (${h.up.rate_mh ?? "?"} vertical m/h), descending ${h.down.min} min (${h.down.rate_mh ?? "?"} m/h), gentle ground ${h.flat.min} min, rest ${h.rest_min} min. High point ${h.summit.m} m at km ${h.summit.km}.` : ""}
+Coaching notes already shown on the page:
+${pins}
+Athlete's training history (for context):
+${history}
+Upcoming races: ${RACES.map(r => `${r.name.en} on ${r.date} (${r.km} km, +${r.gain} m)`).join(", ") || "none"}.`;
+    }
     return `You are an experienced trail and road running coach. The athlete is looking at one of their Strava runs.
 Run "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${m.moving} moving, ${m.pace}/km average, HR ${m.avg_hr} avg / ${m.max_hr} max.
 Coaching notes already shown on the page:
@@ -865,7 +938,7 @@ function boot(data){
       distance_km:data.distance_km, elev_gain_m:data.elev_gain_m,
       moving:data.moving, pace:data.pace, avg_hr:data.avg_hr,
       max_hr:data.max_hr, calories:data.calories,
-      place:data.place, photos:data.photos || []
+      hike:data.hike, place:data.place, photos:data.photos || []
     }
   };
   if(!D.location || !D.location.length) throw new Error("no location stream");
