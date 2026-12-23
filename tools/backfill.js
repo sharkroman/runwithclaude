@@ -615,6 +615,8 @@ function llmResponseText(data) {
   }
   return extractMessageText(data?.choices?.[0]?.message);
 }
+const hrZone = h => (h > 30 ? (h <= 120 ? "Z1" : h <= 150 ? "Z2" : h <= 165 ? "Z3" : h <= 179 ? "Z4" : "Z5") : null);
+const dayGap = (a, b) => Math.round((Date.parse(String(a).slice(0, 10)) - Date.parse(String(b).slice(0, 10))) / 864e5);
 async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
   const hike = isHike(runData);
   // Short hikes have few distinct moments: 3 pins up to 2 km, then about one more per 2 km.
@@ -625,12 +627,14 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     return { error: "missing_api_key" };
   }
   let error = "unknown";
+  const current_run = buildLLMRunContext(runData);
+  if (hike && current_run) for (const pt of current_run.telemetry_points) pt.hr_zone = hrZone(pt.hr);
   const context = {
-    current_run: buildLLMRunContext(runData),
+    current_run,
     // Same activity type only: hikes and runs must not share pace or heart-rate baselines.
     recent_history: buildRecentHistory(recentRuns),
     ...(otherRecent.length ? { [hike ? "runs_in_previous_14_days" : "hikes_in_previous_14_days"]: otherRecent.map(r => ({
-      name: r.name, date: r.date, distance_km: r.distance_km, elev_gain_m: r.elev_gain_m, moving: r.moving, avg_hr: r.avg_hr, max_hr: r.max_hr
+      name: r.name, date: r.date, days_before: dayGap(runData.date, r.date), distance_km: r.distance_km, elev_gain_m: r.elev_gain_m, moving: r.moving, avg_hr: r.avg_hr, max_hr: r.max_hr
     })) } : {}),
     ...(hike ? { upcoming_races: upcomingRaces(runData.date) } : {}),
     instructions: {
@@ -654,13 +658,13 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "Judge it as a hike: climbing rate (hike_stats.up.rate_mh, metres climbed per hour), how heart rate responds to the grade and recovers at rests, how evenly the climb was paced, and descent control and leg load.",
     "Walking pace, slow km splits and stops are normal. Never call them slow, a fade or a loss of fitness, never quote pace per km, and do not give running-form cues such as running cadence, turnover or surges.",
     "Useful advice covers short steps and rhythm on steep ground, keeping the climb conversational, controlled foot placement and quad load on the way down, and food, water, heat or poles when the data supports it.",
-    "Use runs_in_previous_14_days only to judge fatigue and what to do next. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
+    "Use runs_in_previous_14_days only to judge fatigue and what to do next; if you count recent runs, count them by days_before. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
     "If upcoming_races has a hilly race, at most one note may say how this hike helps or what to change next time for it; name the race and stay realistic about the size difference.",
     "Refer to it as a hike (徒步), never a run (跑步). Titles should sound bespoke to this hike.",
     "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface, scenery or weather.",
-    "This athlete's heart-rate zones: Z1 up to 120, Z2 121-150, Z3 151-165, Z4 166-179, Z5 180+. Describe effort by these: Z2 is comfortable, so do not call it a spike, redlining or too hard.",
+    "This athlete's heart-rate zones: Z1 up to 120, Z2 121-150, Z3 151-165, Z4 166-179, Z5 180+. Take zones only from hr_zone, never your own estimate. Z2 is comfortable, so do not call it a spike, redlining or too hard.",
     "Heart rate in the first few minutes is only the warm-up; do not read anything into it. hike_stats.rest_min is the total standing time over the whole hike, not a stop at the summit.",
-    "Never mention idx, field names or raw elapsed seconds. In Chinese text copy race names exactly from upcoming_races.name.zh. Do not prescribe a weekly training plan, medical judgements about the heart, or scrambling technique.",
+    "Never mention idx, field names or raw elapsed seconds. Copy race names exactly: upcoming_races.name.en in English text, name.zh in Chinese text. Do not prescribe a weekly training plan, medical judgements about the heart, or scrambling technique.",
     "Elapsed seconds are time since the start, not clock time.",
     "Return valid JSON only, in instructions.output_schema."
   ].join(" ");
