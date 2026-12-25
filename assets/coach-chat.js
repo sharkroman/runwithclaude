@@ -321,7 +321,7 @@
       // Hikes are listed apart so their walking pace never mixes with running pace or volume.
       const hikes = (sum.runs || []).filter(r => /^hike$/i.test(r.sport || ""));
       const hikeLines = hikes.map(r => "- " + [`${r.date.slice(0, 10)} "${r.name}"`, r.place && `in ${r.place}`, `${r.km} km`, `+${r.gain}/−${r.loss ?? "?"} m`,
-        `${r.moving} moving`, r.hr && `HR ${r.hr}/${r.hr_max}`, r.hike?.climb_rate_mh && `climbing ${r.hike.climb_rate_mh} vertical m/h`].filter(Boolean).join(", ")).join("\n");
+        `${r.moving} moving`, r.hr && `HR ${r.hr}/${r.hr_max}`, r.hike?.climb_rate_mh && `climbing ${r.hike.climb_rate_mh} vertical m/h`, r.weather].filter(Boolean).join(", ")).join("\n");
       const months = {};
       for (const r of runs) {
         const m = months[r.date.slice(0, 7)] ||= { n: 0, km: 0, gain: 0, loss: 0 };
@@ -332,7 +332,7 @@
       const runLines = runs.map(r => {
         const parts = [`${r.date.slice(0, 10)} "${r.name}"`, r.place && `in ${r.place}`, `${r.km} km`, `+${r.gain}/−${r.loss ?? "?"} m`,
           r.alt_max != null && `alt ${r.alt_min}–${r.alt_max} m`, `${r.moving} moving @ ${r.pace}/km`,
-          r.hr && `HR ${r.hr}/${r.hr_max}`];
+          r.hr && `HR ${r.hr}/${r.hr_max}`, r.weather];
         if (r.longest_descent_m >= 15) parts.push(`longest descent ${r.longest_descent_m} m over ${r.longest_descent_km} km (steepest 400 m ${r.steepest_400m_down_pct}%)`);
         if (r.downhill_pace && r.downhill_km >= 0.2) parts.push(`downhill ${r.downhill_km} km @ ${r.downhill_pace}`);
         if (r.uphill_pace && r.uphill_km >= 0.2) parts.push(`uphill ${r.uphill_km} km @ ${r.uphill_pace}`);

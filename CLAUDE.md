@@ -27,6 +27,10 @@ GitHub Actions and committed to `runs/`.
   `photos[{url,w,h,caption}]` (Strava activity photos, hotlinked CloudFront URLs; `photos_checked` date) to run files,
   re-checks photos for runs from the last 7 days, and rebuilds `runs/index.json` (adds `place`, `photos` count).
   `node tools/enrich.js photos` re-checks every run. Runs in the workflow after backfill.
+- `tools/weather.js`: `weather{temp,feels,dew,humidity,wind,gust,wind_from,rain,code,source,final}` per activity from Open-Meteo's
+  historical forecast archive (no key, start rounded to ~1 km, averaged over the activity; modelled, wind reads high on coasts).
+  `backfill.js` fetches it before the coach notes; `enrich.js` fills missing ones and refetches once a run is ~3 days old (`final`).
+  Labels/icons for both pages live in `assets/weather.js`; `runs/index.json` carries a compact copy for the atlas.
 - `tools/summary.js`: rebuilds `runs/summary.json` (one compact row per run incl. descent/uphill stats) after each
   workflow run; the browser chat (`assets/coach-chat.js` `trainingLog`) sends it as the athlete's full history.
 - `tools/report.js <id>`: prints a Markdown coach report for one saved run
@@ -78,7 +82,7 @@ approve, copy `code=` from the (unloadable) localhost redirect URL, then dispatc
 
 ## Run JSON schema (`runs/<id>.json`)
 `id, name, sport, date ("YYYY-MM-DD HH:MM" local), distance_km, elev_gain_m, moving, pace,
-avg_hr, max_hr, calories, streams{location[[lat,lng]], hr, alt, dist(m), vel(m/s), grade(%), time(s)}`
+avg_hr, max_hr, calories, weather?, streams{location[[lat,lng]], hr, alt, dist(m), vel(m/s), grade(%), time(s)}`
 (all streams the same length), plus `meta{waypoints[{idx, type, title{en,zh}, subText{en,zh},
 tip{en,zh}, metrics{hr,pace}}], ai_tips, ai_generation{mode, model?, fallback_reason?, history_count}}`.
 `runs/index.json` is `[{id, name, date, distance_km, place?, photos?, start[lat,lng] (2 decimals, ~1 km), elev_gain_m,

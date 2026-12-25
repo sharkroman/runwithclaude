@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Adds a place name and Strava photos to saved runs, then rebuilds runs/index.json.
+// Adds a place name, weather and Strava photos to saved runs, then rebuilds runs/index.json.
 //   node tools/enrich.js            runs missing a place/photo check, plus photo re-checks for the last 7 days
 //   node tools/enrich.js photos     re-check photos for every run (rate-limited, may need several runs)
 // Place: reverse-geocodes the start point with OpenStreetMap Nominatim (max 1 request/second, cached in the run file).
+// Weather: Open-Meteo history for the hours of the run (tools/weather.js), fetched when missing or not final.
 // Photos: Strava GET /activities/{id}/photos; stores CloudFront image URLs (hotlinked, not copied into the repo).
 const fs = require("fs");
 const path = require("path");
 const { isHike } = require("./hike");
+const { weatherFor, needsWeather } = require("./weather");
 
 const ROOT = path.join(__dirname, "..");
 const DIR = path.join(ROOT, "runs");
@@ -83,6 +85,7 @@ function writeIndex(runs) {
       id: r.id, name: r.name, date: r.date, distance_km: r.distance_km,
       ...(isHike(r) ? { sport: "Hike" } : {}),
       ...(r.place ? { place: r.place } : {}), ...(r.photos?.length ? { photos: r.photos.length } : {}),
+      ...(r.weather ? { weather: (({ temp, feels, humidity, wind, gust, wind_from, code }) => ({ temp, feels, humidity, wind, gust, wind_from, code }))(r.weather) } : {}),
       ...(s ? { start: [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100] } : {}),
       elev_gain_m: r.elev_gain_m || 0, terrain: perKm < 10 ? "flat" : perKm < 25 ? "rolling" : "hilly"
     };
@@ -98,7 +101,7 @@ async function main() {
     .sort((a, b) => String(b.r.date).localeCompare(String(a.r.date)));
   if (process.argv[2] === "index") { writeIndex(runs); console.log(`enrich: index rebuilt (${runs.length} runs)`); return; }
   const now = Date.now();
-  let token, stravaCalls = 0, geocodes = 0, changed = 0;
+  let token, stravaCalls = 0, geocodes = 0, weathers = 0, weatherDown = false, changed = 0;
 
   for (const item of runs) {
     const r = item.r;
@@ -112,6 +115,13 @@ async function main() {
         geocodes++;
         if (en.label) { r.place = { en: en.label, zh: zh.label || en.label, country: en.country }; dirty = true; }
       } catch (e) { console.warn(`enrich: place ${r.id}: ${e.message}`); geocodes = MAX_GEOCODES; }
+    }
+
+    if (!weatherDown && needsWeather(r)) {
+      try {
+        const w = await weatherFor(r); await sleep(200);
+        if (w) { r.weather = w; weathers++; dirty = true; }
+      } catch (e) { console.warn(`enrich: weather ${r.id}: ${e.message}; stopping weather lookups`); weatherDown = true; }
     }
 
     const ageDays = (now - new Date(String(r.date).replace(" ", "T"))) / 864e5;
@@ -136,7 +146,7 @@ async function main() {
 
   writeIndex(runs);
   const pending = runs.filter(({ r }) => !r.photos_checked).length;
-  console.log(`enrich: ${changed} runs updated, ${geocodes} geocoded, ${stravaCalls} photo checks, ${pending} runs still unchecked`);
+  console.log(`enrich: ${changed} runs updated, ${geocodes} geocoded, ${weathers} weather, ${stravaCalls} photo checks, ${pending} runs still unchecked`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

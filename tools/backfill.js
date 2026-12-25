@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { isHike, hikeStats } = require("./hike");
+const { weatherFor, weatherLine } = require("./weather");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const OUT_DIR = path.join(ROOT_DIR, "runs");
@@ -272,6 +273,9 @@ function pickLocalized(v, lang = "en") {
   if (typeof v === "object") return lang === "zh" ? (v.zh || v.en || "") : (v.en || v.zh || "");
   return String(v);
 }
+const WEATHER_RULE = "Weather, when present in run_summary, is modelled for the area: at most one note may link it to heart rate or effort, " +
+  "and only when it is clearly hot, humid, cold or windy or differs clearly from recent_runs. Say it may have contributed, never that it was the cause. " +
+  "If it is missing, do not mention weather.";
 function buildRecentHistory(recentRuns) {
   const paceVals = recentRuns.map(r => paceSeconds(r.pace)).filter(v => v != null);
   const distVals = recentRuns.map(r => r.distance_km).filter(v => typeof v === "number");
@@ -293,7 +297,8 @@ function buildRecentHistory(recentRuns) {
       pace: r.pace,
       avg_hr: r.avg_hr,
       max_hr: r.max_hr,
-      elev_gain_m: r.elev_gain_m
+      elev_gain_m: r.elev_gain_m,
+      ...(r.weather ? { weather: weatherLine(r.weather) } : {})
     }))
   };
 }
@@ -356,6 +361,7 @@ function buildLLMRunContext(runData) {
       pace: runData.pace,
       avg_hr: runData.avg_hr,
       max_hr: runData.max_hr,
+      ...(runData.weather ? { weather: weatherLine(runData.weather) } : {}),
       points: n
     },
     ...(isHike(runData) ? { hike_stats: runData.hike || hikeStats(runData.streams) } : {}),
@@ -661,7 +667,8 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "Use runs_in_previous_14_days only to judge fatigue and what to do next; for how many, quote run_count_previous_14_days. Check any distance or average grade you state against telemetry km and altitude. Do not compare hike heart rate or speed with runs. If recent_history.count is 0, do not claim a trend across hikes.",
     "If upcoming_races has a hilly race, at most one note may say how this hike helps or what to change next time for it; name the race and stay realistic about the size difference.",
     "Refer to it as a hike (徒步), never a run (跑步). Titles should sound bespoke to this hike.",
-    "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface, scenery or weather.",
+    "Each note must cite what the telemetry shows around that point. grade_pct is smoothed; altitude blips next to GPS dropouts are noise. Do not invent trail surface or scenery.",
+    WEATHER_RULE,
     "This athlete's heart-rate zones: Z1 up to 120, Z2 121-150, Z3 151-165, Z4 166-179, Z5 180+. Take zones only from hr_zone, never your own estimate. Z2 is comfortable, so do not call it a spike, redlining or too hard.",
     "Heart rate in the first few minutes is only the warm-up; do not read anything into it. hike_stats.rest_min is the total standing time over the whole hike, not a stop at the summit.",
     "Never mention idx, field names or raw elapsed seconds. Copy race names exactly: upcoming_races.name.en in English text, name.zh in Chinese text. Do not prescribe a weekly training plan, medical judgements about the heart, or scrambling technique.",
@@ -680,6 +687,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "Describe terrain only from current_run.terrain and grade_pct: if terrain.class is flat, call it a flat run and do not write about climbs, ramps, scrambles or descents; a short altitude or grade blip next to a GPS dropout is sensor noise, not a hill.",
     "Elapsed seconds in telemetry are run time, not clock time; quote durations and km, not timestamps.",
     "If hikes_in_previous_14_days is present, use it only as extra leg load and climbing, never as a pace baseline.",
+    WEATHER_RULE,
     "Return valid JSON only."
   ].join(" ");
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -849,6 +857,9 @@ async function main() {
       
       const runData = buildRun(detail || act, streams);
       if(runData.streams.location.length === 0) continue;
+      // Before the coach notes, so they can take heat, humidity and wind into account.
+      try { const w = await weatherFor(runData); if (w) runData.weather = w; }
+      catch (e) { console.warn(`Weather lookup failed for ${id}: ${e.message}`); }
 
       const hike = isHike(runData);
       const recentRuns = loadRecentRuns(indexData, runData.date, runData.id, 8, hike);
@@ -866,7 +877,7 @@ async function main() {
         // Keep what tools/enrich.js added (place, photos) when re-processing a saved run.
         try {
           const prev = JSON.parse(fs.readFileSync(outPath, "utf8"));
-          for (const k of ["place", "photos", "photos_checked"]) if (prev[k] !== undefined) runData[k] = prev[k];
+          for (const k of ["place", "photos", "photos_checked", "weather"]) if (prev[k] !== undefined && runData[k] === undefined) runData[k] = prev[k];
         } catch {}
       }
       fs.writeFileSync(outPath, JSON.stringify(runData));

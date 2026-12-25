@@ -5,6 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const { isHike, hikeStats } = require("./hike");
+const { weatherLine } = require("./weather");
 
 const DIR = path.join(__dirname, "..", "runs");
 const HYST = 3;          // metres of reversal needed before a climb/descent counts as ended (GPS noise)
@@ -22,7 +23,8 @@ function summarise(run) {
   const alt = st.alt || [], dist = st.dist || [], time = st.time || [], vel = st.vel || [], grade = st.grade || [];
   const row = {
     id: run.id, date: run.date, name: run.name, sport: run.sport, place: run.place?.en, km: run.distance_km,
-    gain: run.elev_gain_m, moving: run.moving, pace: run.pace, hr: run.avg_hr, hr_max: run.max_hr
+    gain: run.elev_gain_m, moving: run.moving, pace: run.pace, hr: run.avg_hr, hr_max: run.max_hr,
+    ...(run.weather ? { weather: weatherLine(run.weather) } : {})
   };
   if (isHike(run)) {
     const h = run.hike || hikeStats(st);

@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { isHike } = require("./hike");
+const { weatherLine } = require("./weather");
 
 const SITE = "https://sharkroman.github.io/runwithclaude/";
 const id = process.argv[2];
@@ -30,6 +31,7 @@ const stats = [
 
 const lines = [
   `${stats}`,
+  ...(run.weather ? ["", `Weather: ${weatherLine(run.weather)}`] : []),
   "",
   `[Open on the dashboard](${SITE}?id=${id})`,
   ""

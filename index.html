@@ -41,6 +41,14 @@
   svg{display:block;width:100%;height:auto;touch-action:none;}
   
   #map-container { position: relative; }
+  /* Weather strip: sits in the empty margin above the route and lets touches through to the map. */
+  #map-weather{position:absolute;top:0;left:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;pointer-events:none;
+    background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:11px;line-height:1.5;color:var(--dim)}
+  #map-weather[hidden]{display:none}
+  #map-weather b{color:var(--txt);font-size:13px}
+  #map-weather span{white-space:nowrap}
+  #map-weather svg{display:inline-block;width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
+  @media (max-width:959px){#map-weather .wide{display:none}}
   #map-tooltip {
     position: absolute; display: none; pointer-events: none;
     background: var(--txt); color: #fff; padding: 5px 10px;
@@ -140,6 +148,7 @@
   }
 </style>
 <script src="assets/roadbooks.js"></script>
+<script src="assets/weather.js"></script>
 </head>
 <body>
 <div class="app">
@@ -167,6 +176,7 @@
       <h2><span data-i18n="route">Route · heart-rate track on terrain contours</span> <span id="contour-note"></span></h2>
       <div id="map-container">
         <svg id="map" role="img" aria-label="Contour map with heart-rate colored route" style="touch-action:none;"></svg>
+        <div id="map-weather" hidden></div>
         <div id="map-tooltip"></div>
       </div>
     </div>
@@ -254,6 +264,9 @@ const I18N = {
     hike_summit_line: (h) => `High point ${h.m} m at km ${h.km}, ${h.min} min after the start.`,
     hr_scale: "Route color = heart rate (green ≤145 → red ≥175 bpm).",
     hike_hr_scale: "Route color = heart rate on a hiking scale (green ≤100 → red ≥150 bpm).",
+    wx_feels: "feels", wx_hum: "humidity", wx_gust: "gusts", wx_rain: "rain",
+    wx_temp: "temp °C", wx_hum_u: "humidity %", wx_dew: "dew point °C", wx_wind: "wind / gust km/h",
+    wx_note: "Weather: averages over the activity from <a href=\"https://open-meteo.com/\">Open-Meteo</a> model data (CC BY 4.0), not a local reading.",
     rb_pick: "Choose a roadbook",
     key_note: "Kept only in this browser tab; cleared when you close it."
   },
@@ -287,6 +300,9 @@ const I18N = {
     hike_summit_line: (h) => `最高点 ${h.m} 米，位于 ${h.km} 公里处，出发后 ${h.min} 分钟到达。`,
     hr_scale: "轨迹颜色 = 心率 (绿色 ≤145 → 红色 ≥175 bpm)。",
     hike_hr_scale: "轨迹颜色 = 徒步心率刻度 (绿色 ≤100 → 红色 ≥150 bpm)。",
+    wx_feels: "体感", wx_hum: "湿度", wx_gust: "阵风", wx_rain: "降雨",
+    wx_temp: "气温 °C", wx_hum_u: "湿度 %", wx_dew: "露点 °C", wx_wind: "风 / 阵风 km/h",
+    wx_note: "天气为活动期间平均值，来自 <a href=\"https://open-meteo.com/\">Open-Meteo</a> 模型数据（CC BY 4.0），非现场实测。",
     rb_pick: "选择路书",
     key_note: "只保存在当前标签页，关闭后即清除。"
   }
@@ -332,7 +348,7 @@ function setLang(l) {
   renderRaceCard(); renderRoadbooks();
 
   if (window.runsIndex) populateRunSelector(window.runsIndex);
-  if(D) { renderMeta(); renderAnnotations(); renderZones(); renderClimb(); }
+  if(D) { renderMeta(); renderWeather(); renderAnnotations(); renderZones(); renderClimb(); }
   if (typeof chat !== "undefined") chat.setLang();
   renderContourNote();
 }
@@ -864,6 +880,8 @@ function renderMeta(){
     [m.distance_km, t('km')],[m.moving, t('moving')],[m.pace, t('pace')],[m.elev_gain_m, t('elev_m')],
     [m.avg_hr, t('avg_hr')],[m.max_hr, t('max_hr')],[m.calories, t('kcal')],[N, t('points')]
   ];
+  const w = m.weather;
+  if (w) stats.push([Math.round(w.temp), t("wx_temp")], [w.humidity, t("wx_hum_u")], [Math.round(w.dew), t("wx_dew")], [`${w.wind}<small style="font-weight:500;color:var(--dim)"> / ${w.gust}</small>`, t("wx_wind")]);
   const sum=document.getElementById("summary");
   sum.innerHTML="";
   stats.forEach(([v,k])=>{
@@ -875,7 +893,19 @@ function renderMeta(){
 
   document.getElementById("footer").innerHTML =
     `${t('source')} ${m.id} “${m.name||""}” · ${m.distance_km} ${t('km')}${m.date?" · "+m.date:""}.<br><br>`+
-    t('footer_text') + ' ' + t(isHike() ? 'hike_hr_scale' : 'hr_scale');
+    t('footer_text') + ' ' + t(isHike() ? 'hike_hr_scale' : 'hr_scale') + (w ? ' ' + t('wx_note') : '');
+}
+
+// Conditions during the activity, on the map. The map is north-up, so the arrow shows where the wind blows to.
+function renderWeather(){
+  const box = document.getElementById("map-weather"), w = D.meta.weather, W_ = window.RWC_WEATHER;
+  box.hidden = !w;
+  if (!w) return;
+  const k = W_.kind(w.code, LANG);
+  box.innerHTML = `<span>${k.icon} <b>${Math.round(w.temp)}°C</b><span class="wide"> ${k.text}</span></span>` +
+    `<span>${t("wx_feels")} ${Math.round(w.feels)}°</span><span>${t("wx_hum")} ${w.humidity}%</span>` +
+    `<span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11V1M6 1L2.5 5M6 1L9.5 5" transform="rotate(${w.wind_from + 180} 6 6)" fill="none" stroke="#3B71CA" stroke-width="1.6" stroke-linecap="round"/></svg>${W_.wind(w, LANG)}</span>` +
+    `<span class="wide">${t("wx_gust")} ${w.gust}</span>` + (w.rain >= 0.1 ? `<span class="wide">${t("wx_rain")} ${w.rain} mm</span>` : "");
 }
 
 // Hikes only: time split into climbing, descending, gentle ground and rest, with vertical speed.
@@ -892,6 +922,10 @@ function renderClimb(){
     `<p class="climb-note">${h.up.vert_m >= 20 ? t("hike_summit_line")(h.summit) + "<br>" : ""}${t("climb_note")}</p>`;
 }
 
+function weatherText(){
+  const w = D.meta.weather;
+  return w ? ` Weather (modelled): ${w.temp}°C, feels ${w.feels}°C, humidity ${w.humidity}%, dew point ${w.dew}°C, wind ${RWC_WEATHER.wind(w, "en")}, gusts ${w.gust} km/h, rain ${w.rain} mm.` : "";
+}
 // AI coach chat (shared module, assets/coach-chat.js).
 const chat = CoachChat.mount(document.getElementById("chat-card"), {
   lang: () => LANG,
@@ -908,7 +942,7 @@ const chat = CoachChat.mount(document.getElementById("chat-card"), {
     if (isHike()) {
       const h = m.hike;
       return `You are an experienced mountain-hiking and trail-running coach. The athlete, who also trains for trail races, is looking at one of their Strava HIKES. Judge it by climbing rate, heart-rate response, pacing of the climb and descent load; walking pace and stops are normal, so do not compare it with running pace.
-Hike "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${hms(m.moving)} moving, HR ${m.avg_hr} avg / ${m.max_hr} max.${h ? `
+Hike "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${hms(m.moving)} moving, HR ${m.avg_hr} avg / ${m.max_hr} max.${weatherText()}${h ? `
 Climbing ${h.up.min} min (${h.up.rate_mh ?? "?"} vertical m/h), descending ${h.down.min} min (${h.down.rate_mh ?? "?"} m/h), gentle ground ${h.flat.min} min, rest ${h.rest_min} min. High point ${h.summit.m} m at km ${h.summit.km}.` : ""}
 Coaching notes already shown on the page:
 ${pins}
@@ -917,7 +951,7 @@ ${history}
 Upcoming races: ${RACES.map(r => `${r.name.en} on ${r.date} (${r.km} km, +${r.gain} m)`).join(", ") || "none"}.`;
     }
     return `You are an experienced trail and road running coach. The athlete is looking at one of their Strava runs.
-Run "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${m.moving} moving, ${m.pace}/km average, HR ${m.avg_hr} avg / ${m.max_hr} max.
+Run "${m.name}" on ${m.date}${m.place ? ` in ${m.place.en}` : ""}: ${m.distance_km} km, +${m.elev_gain_m} m, ${m.moving} moving, ${m.pace}/km average, HR ${m.avg_hr} avg / ${m.max_hr} max.${weatherText()}
 Coaching notes already shown on the page:
 ${pins}
 Athlete's training history (for context):
@@ -937,7 +971,7 @@ function boot(data){
       id:data.id, name:data.name, sport:data.sport, date:data.date,
       distance_km:data.distance_km, elev_gain_m:data.elev_gain_m,
       moving:data.moving, pace:data.pace, avg_hr:data.avg_hr,
-      max_hr:data.max_hr, calories:data.calories,
+      max_hr:data.max_hr, calories:data.calories, weather:data.weather,
       hike:data.hike, place:data.place, photos:data.photos || []
     }
   };
