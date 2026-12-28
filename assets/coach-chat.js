@@ -332,7 +332,7 @@
       const runLines = runs.map(r => {
         const parts = [`${r.date.slice(0, 10)} "${r.name}"`, r.place && `in ${r.place}`, `${r.km} km`, `+${r.gain}/−${r.loss ?? "?"} m`,
           r.alt_max != null && `alt ${r.alt_min}–${r.alt_max} m`, `${r.moving} moving @ ${r.pace}/km`,
-          r.hr && `HR ${r.hr}/${r.hr_max}`, r.weather];
+          r.hr && `HR ${r.hr}/${r.hr_max}`, r.hr_note, r.breaks && `breaks at ${r.breaks}`, r.weather];
         if (r.longest_descent_m >= 15) parts.push(`longest descent ${r.longest_descent_m} m over ${r.longest_descent_km} km (steepest 400 m ${r.steepest_400m_down_pct}%)`);
         if (r.downhill_pace && r.downhill_km >= 0.2) parts.push(`downhill ${r.downhill_km} km @ ${r.downhill_pace}`);
         if (r.uphill_pace && r.uphill_km >= 0.2) parts.push(`uphill ${r.uphill_km} km @ ${r.uphill_pace}`);

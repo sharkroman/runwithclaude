@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { isHike, hikeStats } = require("./hike");
 const { weatherFor, weatherLine } = require("./weather");
+const { runPatterns } = require("./patterns");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const OUT_DIR = path.join(ROOT_DIR, "runs");
@@ -273,6 +274,25 @@ function pickLocalized(v, lang = "en") {
   if (typeof v === "object") return lang === "zh" ? (v.zh || v.en || "") : (v.en || v.zh || "");
   return String(v);
 }
+// How the last runs started and where they were broken up, so the coach can speak about habits.
+function patternHistory(runs) {
+  return runs.slice(0, 8).map(r => ({ r, p: runPatterns(r) })).filter(x => x.p).map(({ r, p }) => ({
+    date: r.date.slice(0, 10), distance_km: r.distance_km, elapsed_min: p.elapsed_min,
+    early_hr_spike: p.hr_spikes.filter(s => s.from_min < 12).map(s => `${s.peak} bpm at ${s.from_min}-${s.to_min} min, ${s.verdict}`)[0] || null,
+    first_break_min: p.first_break_min, standing_seconds: p.total_standing_seconds
+  }));
+}
+const PATTERN_RULES = [
+  "run_patterns is computed with fixed rules; trust it over your own reading of telemetry for heart-rate spikes and breaks.",
+  "Heart-rate spikes: at most ONE note for the whole run, only if run_patterns.hr_spikes is not empty, never type critical.",
+  "For verdict likely_sensor say the peak is probably a wrist-sensor reading error (heart rate jumped or fell faster than a heart does while pace stayed steady), give settled_hr as the number to trust, and suggest running the start by breathing (full sentences) and comparing with a chest strap once. Say probably, not certainly.",
+  "For verdict gradual treat it as real effort: an early start slightly too fast or no warm-up; suggest 5 minutes of brisk walking and easy jogging first.",
+  "Do not speculate about arrhythmia, stress events or illness and do not use alarming words for a spike. A likely_sensor note may end with one calm sentence: if a chest strap shows the same peak, or it comes with a racing or fluttering feeling, dizziness or chest discomfort, get it checked. Never quote a likely_sensor peak as max heart rate; use max_hr_without_sensor_spikes.",
+  "Breaks: if run_patterns.breaks is not empty, write one or two notes on break choice, not one per break. The athlete stops on purpose for water, food or a breather; heart rate dropping towards 100 in a stop is good recovery, not a problem or a sign of fatigue. Do not guess traffic, dizziness or fatigue.",
+  "Judge a break by: when it came (first_break_min), whether effort called for it (hr_change_in_5min_before near zero means it was habit or thirst, not need), how long it was, how fast heart rate returned (minutes_to_regain_hr) and pace after versus before. If previous_run_patterns shows breaks at a similar minute, name the habit.",
+  "Tie one break note to the next race in upcoming_races that has planned_fuel_stops: name the race, compare this break with the planned stop times, and give one concrete change for the next similar run, such as moving the first stop 5-10 minutes later towards the first planned gel, drinking while walking instead of standing, or keeping a refill to about 60-90 seconds. Training stops do not need to be eliminated; long stops after an easy run are fine if they are not race practice.",
+  "Only call a pace drop a fade if it is not one of the listed breaks. Do not repeat advice in two notes."
+];
 const WEATHER_RULE = "Weather, when present in run_summary, is modelled for the area: at most one note may link it to heart rate or effort, " +
   "and only when it is clearly hot, humid, cold or windy or differs clearly from recent_runs. Say it may have contributed, never that it was the cause. " +
   "If it is missing, do not mention weather.";
@@ -281,7 +301,7 @@ function buildRecentHistory(recentRuns) {
   const distVals = recentRuns.map(r => r.distance_km).filter(v => typeof v === "number");
   const elevVals = recentRuns.map(r => r.elev_gain_m).filter(v => typeof v === "number");
   const hrVals = recentRuns.map(r => r.avg_hr).filter(v => typeof v === "number");
-  const maxHrVals = recentRuns.map(r => r.max_hr).filter(v => typeof v === "number");
+  const maxHrVals = recentRuns.map(r => runPatterns(r)?.max_hr_without_sensor_spikes ?? r.max_hr).filter(v => typeof v === "number");
   return {
     count: recentRuns.length,
     avg_distance_km: round1(mean(distVals)),
@@ -526,7 +546,7 @@ function upcomingRaces(date) {
     const box = { window: {} };
     require("vm").runInNewContext(fs.readFileSync(path.join(ROOT_DIR, "assets", "roadbooks.js"), "utf8"), box);
     return box.window.RWC_ROADBOOKS.filter(r => r.gain > 0 && r.date > String(date).slice(0, 10))
-      .map(r => ({ name: r.name, date: r.date, km: r.km, climb_m: r.gain }));
+      .map(r => ({ name: r.name, date: r.date, km: r.km, climb_m: r.gain, ...(r.fuel ? { planned_fuel_stops: r.fuel } : {}) }));
   } catch { return []; }
 }
 // Template pins for a hike when the AI coach is unavailable: steepest climbing, summit, way down.
@@ -642,7 +662,8 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     ...(otherRecent.length ? { [hike ? "runs_in_previous_14_days" : "hikes_in_previous_14_days"]: otherRecent.map(r => ({
       name: r.name, date: r.date, days_before: dayGap(runData.date, r.date), distance_km: r.distance_km, elev_gain_m: r.elev_gain_m, moving: r.moving, avg_hr: r.avg_hr, max_hr: r.max_hr
     })) } : {}),
-    ...(hike ? { run_count_previous_14_days: otherRecent.length, upcoming_races: upcomingRaces(runData.date) } : {}),
+    ...(hike ? { run_count_previous_14_days: otherRecent.length } : { run_patterns: runPatterns(runData), previous_run_patterns: patternHistory(recentRuns) }),
+    upcoming_races: upcomingRaces(runData.date),
     instructions: {
       waypoint_count: `your choice, between ${MIN_WAYPOINTS} and ${maxPins}`,
       rule: hike ? "Pick the moments that explain how this hike went and what to do next time. Every moment must say something the others don't." : "Pick as many moments as this run genuinely warrants after comparing it with recent history: a short, steady, familiar run may need only 2-3; a long or eventful run (big climbs, pace or heart-rate shifts, a new route, a fade, a breakthrough) may need many more. Every moment must say something the others don't. Do NOT default to start, finish, summit, max HR, fastest split, or steepest grade unless they are genuinely the most interesting moments in this specific run.",
@@ -688,6 +709,7 @@ async function generateLLMWaypoints(runData, recentRuns, otherRecent = []) {
     "Elapsed seconds in telemetry are run time, not clock time; quote durations and km, not timestamps.",
     "If hikes_in_previous_14_days is present, use it only as extra leg load and climbing, never as a pace baseline.",
     WEATHER_RULE,
+    ...PATTERN_RULES,
     "Return valid JSON only."
   ].join(" ");
   for (let attempt = 1; attempt <= 2; attempt++) {

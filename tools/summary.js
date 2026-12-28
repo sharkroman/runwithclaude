@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const { isHike, hikeStats } = require("./hike");
 const { weatherLine } = require("./weather");
+const { runPatterns } = require("./patterns");
 
 const DIR = path.join(__dirname, "..", "runs");
 const HYST = 3;          // metres of reversal needed before a climb/descent counts as ended (GPS noise)
@@ -29,6 +30,13 @@ function summarise(run) {
   if (isHike(run)) {
     const h = run.hike || hikeStats(st);
     if (h) row.hike = { up_min: h.up.min, climb_rate_mh: h.up.rate_mh, down_min: h.down.min, descent_rate_mh: h.down.rate_mh, rest_min: h.rest_min };
+  }
+  const pat = runPatterns(run);
+  if (pat) {
+    const sensor = pat.hr_spikes.filter(s => s.verdict === "likely_sensor");
+    if (sensor.length) Object.assign(row, { hr_max: pat.max_hr_without_sensor_spikes, hr_note: `recorded peak ${run.max_hr} is probably a sensor error (${sensor.map(s => `${s.from_min}-${s.to_min} min`).join(", ")})` });
+    const b = pat.breaks.filter(x => x.standing_seconds >= 25 || x.seconds >= 120);
+    if (b.length) row.breaks = b.map(x => `${x.at_min} min for ${x.seconds} s${x.hr_before ? ` (HR ${x.hr_before} to ${x.hr_low})` : ""}`).join("; ");
   }
   if (alt.length < 2) return row;
 

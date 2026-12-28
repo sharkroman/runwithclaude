@@ -31,6 +31,9 @@ GitHub Actions and committed to `runs/`.
   historical forecast archive (no key, start rounded to ~1 km, averaged over the activity; modelled, wind reads high on coasts).
   `backfill.js` fetches it before the coach notes; `enrich.js` fills missing ones and refetches once a run is ~3 days old (`final`).
   Labels/icons for both pages live in `assets/weather.js`; `runs/index.json` carries a compact copy for the atlas.
+- `tools/patterns.js [id]`: rule-based facts for runs, computed on the fly (not stored): early HR spikes (`likely_sensor` = jumps faster than
+  a heart does at steady pace, else `gradual`), breaks (start, length, HR before/low, time to regain) and max HR without sensor spikes.
+  Fed to the coach prompt (`PATTERN_RULES`) with the race `fuel` plans in `assets/roadbooks.js`; keep those in step with the roadbooks.
 - `tools/summary.js`: rebuilds `runs/summary.json` (one compact row per run incl. descent/uphill stats) after each
   workflow run; the browser chat (`assets/coach-chat.js` `trainingLog`) sends it as the athlete's full history.
 - `tools/report.js <id>`: prints a Markdown coach report for one saved run
