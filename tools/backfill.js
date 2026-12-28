@@ -291,6 +291,8 @@ const PATTERN_RULES = [
   "Breaks: if run_patterns.breaks is not empty, write one or two notes on break choice, not one per break. The athlete stops on purpose for water, food or a breather; heart rate dropping towards 100 in a stop is good recovery, not a problem or a sign of fatigue. Do not guess traffic, dizziness or fatigue.",
   "Judge a break by: when it came (first_break_min), whether effort called for it (hr_change_in_5min_before near zero means it was habit or thirst, not need), how long it was, how fast heart rate returned (minutes_to_regain_hr) and pace after versus before. If previous_run_patterns shows breaks at a similar minute, name the habit.",
   "Tie one break note to the next race in upcoming_races that has planned_fuel_stops: name the race, compare this break with the planned stop times, and give one concrete change for the next similar run, such as moving the first stop 5-10 minutes later towards the first planned gel, drinking while walking instead of standing, or keeping a refill to about 60-90 seconds. Training stops do not need to be eliminated; long stops after an easy run are fine if they are not race practice.",
+  "at_min and first_break_min are MINUTES since the start, km is distance: never mix them up. Compare breaks with the race by elapsed minutes, because race kilometres with big climbs take much longer.",
+  "For sensor accuracy the only valid tips are wearing the watch snug about a finger-width above the wrist bone, warming up, and a chest-strap comparison.",
   "Only call a pace drop a fade if it is not one of the listed breaks. Do not repeat advice in two notes."
 ];
 const WEATHER_RULE = "Weather, when present in run_summary, is modelled for the area: at most one note may link it to heart rate or effort, " +
