@@ -9,6 +9,7 @@
       "zh": "落笔洞街道, 吉阳区",
       "country": "cn"
     },
+    "photos": 2,
     "weather": {
       "temp": 24.6,
       "feels": 27,
@@ -64,12 +65,12 @@
     },
     "photos": 1,
     "weather": {
-      "temp": 16.2,
-      "feels": 11.6,
+      "temp": 16.3,
+      "feels": 11.8,
       "humidity": 61,
-      "wind": 29,
-      "gust": 58,
-      "wind_from": 20,
+      "wind": 28,
+      "gust": 55,
+      "wind_from": 15,
       "code": 3
     },
     "start": [
