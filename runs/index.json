@@ -65,13 +65,13 @@
     },
     "photos": 8,
     "weather": {
-      "temp": 20.6,
-      "feels": 19.4,
-      "humidity": 46,
-      "wind": 10,
-      "gust": 27,
-      "wind_from": 76,
-      "code": 1
+      "temp": 21.2,
+      "feels": 20.1,
+      "humidity": 49,
+      "wind": 13,
+      "gust": 31,
+      "wind_from": 78,
+      "code": 0
     },
     "start": [
       18.3,
