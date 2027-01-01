@@ -66,12 +66,12 @@
     },
     "photos": 2,
     "weather": {
-      "temp": 24.6,
-      "feels": 27,
-      "humidity": 61,
-      "wind": 2,
-      "gust": 15,
-      "wind_from": 202,
+      "temp": 24.9,
+      "feels": 26.9,
+      "humidity": 59,
+      "wind": 4,
+      "gust": 16,
+      "wind_from": 255,
       "code": 0
     },
     "start": [
